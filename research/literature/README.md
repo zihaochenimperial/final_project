@@ -6,9 +6,9 @@
 |---|---|---|---|
 | xing2026 | [1] Demystifying CNNs（SPM 2026） | 领域知识引导可解释 CNN；可能与基座 concept-filter 模型相关（Q1） | 未读 |
 | stankovic2023 | [2] CNN 的匹配滤波视角 | 滤波器 = 匹配滤波器的理论框架 | 未读 |
-| icnn2018 | [3] Interpretable CNNs | 无标注的部件滤波器；必比基线 | 未读 |
-| netdissect2017 | [4] Network Dissection | 滤波器-概念对齐的 IoU 评估方法 | 未读 |
-| hed2015 | [5] HED | 边界损失（类别平衡、深监督侧输出） | 未读 |
-| rival10 | [6] RIVAL10 | 数据集：属性掩码、划分 | 未读；需核对数据格式 |
+| icnn2018 | [3] Interpretable CNNs | 无标注的部件滤波器；必比基线 | 损失已核对 |
+| netdissect2017 | [4] Network Dissection | 滤波器-概念对齐的 IoU 评估方法 | 阈值已核对 |
+| hed2015 | [5] HED | 边界损失（类别平衡、深监督侧输出） | 公式已核对（verification_2026-11-28.md） |
+| rival10 | [6] RIVAL10 | 数据集：属性掩码、划分 | 规模、划分、标注方式已核对 |
 
 FATE 时期的近邻工作清单见 `docs/PLAN.md` "撞车与必比工作"（未逐篇核实）。
