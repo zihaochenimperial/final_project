@@ -1,4 +1,12 @@
-# FATE-CNN
+# Interpretable CNNs: Learning Object-Part Selective Filters with Boundary Supervision
+
+> **研究定义见 [`RESEARCH_ANCHOR.md`](RESEARCH_ANCHOR.md)**（所有研究由此出发）。当前状态见 [`research/STATUS.md`](research/STATUS.md)，智能体守则见 [`AGENTS.md`](AGENTS.md)。
+>
+> 以下是 FATE 时期（2026-11-17）的代码说明。代码作为可复用资产保留，FATE 的主张不再约束本题（`research/DECISIONS.md` D-003）。
+
+---
+
+## 历史：FATE-CNN
 
 **FATE = Filter Annulment under Targeted Erasure**（目标擦除下的卷积核湮灭）。
 备选释义：Filter-level Attribution via Targeted Erasure。
