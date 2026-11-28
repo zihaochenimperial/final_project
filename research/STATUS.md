@@ -1,6 +1,6 @@
 # STATUS：当前研究状态（每个里程碑更新；只保留"现在"）
 
-更新：2026-11-27
+更新：2026-11-28
 
 ## 阶段
 **S0 · 立项与基建**：锚点已建立（`RESEARCH_ANCHOR.md`）；仓库结构与协作守则已建立；尚未开始本题的任何实验。
@@ -16,6 +16,8 @@
 | S5 交付 | 可视化、报告/论文、可复现说明 | 报告终稿 | 未开始 |
 
 ## 下一步（最小动作）
+> 完整路线见 `reports/边界监督 部件滤波器 研究路线.md`（2026-11-28 调研报告；其中建议的新对照臂 R-rw / R-band / R+B_mis 待写入 DECISIONS）。
+
 1. 向导师确认 RESEARCH_ANCHOR §5 的 Q1–Q5，尤其是"existing concept-filter model"的代码来源。
 2. 在能联网的机器上获取 RIVAL10，核对官方属性列表、掩码格式与划分（写 `research/literature/rival10.md`）。
 3. 盘点 `fatecnn/` 中可复用的部分（数据接口 `FolderParts`、评估器、bootstrap 统计、边界带提取），决定是否改名（DECISIONS D-004）。
