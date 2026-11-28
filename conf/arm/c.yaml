@@ -1,0 +1,6 @@
+name: c
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: pidinet_edge, width_px: 2, match_positive_pixels_to: b, tolerance: 0.01}

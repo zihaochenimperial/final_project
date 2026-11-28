@@ -1,0 +1,12 @@
+# TASK-001 · 下载 RIVAL10，建立 MANIFEST，写数据适配器
+- ANCHOR 条款：A1
+- 假设与门槛：G0
+- 负责：你（下载、只读权限、提交 MANIFEST）+ implementer（适配器）
+- 输入：RIVAL10 官方发布（Moayeri et al., CVPR 2022）
+- 步骤：
+  1. 下载到服务器 `data/raw/rival10/`，运行 `python scripts/manifest.py data --root data/raw/rival10`，提交 `data/MANIFEST_rival10_v1.sha256`，然后 `chmod -R a-w data/raw/rival10`。
+  2. implementer 写 `src/snp/data/rival10.py`，生成两个索引：`index.csv`（id,class,orig_split）和 `parts.csv`（id,class,split,part,present,mask_path）。
+- 验收命令：`python scripts/manifest.py data --root $SNP_DATA_ROOT --check`；`pytest -q tests/test_rival10_adapter.py`（由 implementer 新增，核对 26,384 = 21,098 + 5,286）
+- 范围外：训练；任何对测试集图像内容的统计
+- 截止：2026-12-05
+- 交接：EXPERIMENT_LOG 记一行；PLAN 勾掉

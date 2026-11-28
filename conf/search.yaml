@@ -1,0 +1,6 @@
+sampler: optuna_tpe
+trials_per_arm: 16
+select_on: val
+objective: part_ap_minus_sl
+constraint: top1 >= arm_a_top1 - 0.005
+searched: [shared_aux_scale, lr_head, weight_decay]

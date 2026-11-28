@@ -1,0 +1,3 @@
+# @package _global_
+# python scripts/train.py -m +experiment=phase1 arm=p0,a,b,c seed=0,1,2 model=r18
+phase: 1

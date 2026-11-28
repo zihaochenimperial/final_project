@@ -1,0 +1,5 @@
+name: resnet18_scratch
+timm_name: resnet18
+pretrained: false
+output_stride: 16
+purpose: rank-stability check vs ImageNet leakage (Kendall tau >= 0.8)

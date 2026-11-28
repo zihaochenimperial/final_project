@@ -1,0 +1,10 @@
+name: snp
+concept_layer: true
+readout: concept
+region: true
+presence: true
+snr: {enabled: true, ema: 0.99, qweight: true}
+cfar: {enabled: true, alpha: 0.05, temperature: 1.0, memory_queue: 1024}
+flux: {enabled: false}            # optional; dropped if D2 ≈ flux
+annulus: {g_cells: 1, r_cells: 1}
+test_threshold: conformal

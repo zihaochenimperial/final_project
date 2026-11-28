@@ -1,0 +1,6 @@
+name: d3
+concept_layer: true
+readout: concept
+region: true
+presence: true
+ppc: {variant: isotropic, delta_cells: 2, temperature: 0.1}   # re-implementation of arXiv 2611.02305

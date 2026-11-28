@@ -1,0 +1,35 @@
+# Base config shared by every arm. Arms may ONLY change the `arm` group (fairness rule).
+defaults:
+  - data: rival10
+  - model: r50
+  - arm: a
+  - _self_
+
+seed: 0
+split_file: splits/rival10_v1.json
+eval_protocol: conf/eval/protocol_v1.yaml
+
+concept:
+  channels: 512          # fixed across arms
+  filters_per_part: 4    # m
+  lse_r: 5.0
+  init: random           # random | mf | fisher  (ablation)
+
+train:
+  epochs: 30
+  batch_size: 64
+  optimizer: sgd
+  momentum: 0.9
+  lr_backbone: 1.0e-3
+  lr_head: 1.0e-2
+  weight_decay: 1.0e-4
+  schedule: cosine
+  amp: true
+  aug: {random_resized_crop: [0.6, 1.0], hflip: true}   # applied jointly to masks
+
+aux_grad_calibration:
+  target_ratio: 0.30     # step-0 ||grad aux|| = 0.30 * ||grad CE||, then only a shared scale is searched
+
+wandb:
+  project: surroundnp
+  group: ${arm.name}

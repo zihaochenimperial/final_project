@@ -1,0 +1,6 @@
+name: c2
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: shuffled_part_contour, width_px: 2}

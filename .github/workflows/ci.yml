@@ -1,0 +1,29 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # prereg-guard needs history and tags
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install -e ".[dev]"
+      - name: 1 · golden tests + unit tests
+        run: .venv/bin/python -m pytest -q
+      - name: 2 · fairness-check (arm configs)
+        run: .venv/bin/python scripts/fairness_check.py conf/arm/*.yaml
+      - name: 3 · manifest hashes
+        run: |
+          .venv/bin/python scripts/manifest.py eval --check
+          test -f splits/rival10_v1.json && .venv/bin/python -c "import sys; sys.path.insert(0,'src'); from snp.data.splits import load_splits; load_splits('splits/rival10_v1.json'); print('split hash OK')" || echo "no split file yet"
+      - name: 4 · prereg-guard
+        if: github.event_name == 'pull_request'
+        run: .venv/bin/python scripts/prereg_guard.py --base origin/${{ github.base_ref }}

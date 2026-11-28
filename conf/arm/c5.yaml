@@ -1,0 +1,7 @@
+name: c5
+concept_layer: true
+readout: concept
+region: true
+presence: true
+annulus_only: {enabled: true, weight_on: region_and_presence}
+annulus: {g_cells: 1, r_cells: 1}

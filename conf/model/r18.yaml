@@ -1,0 +1,4 @@
+name: resnet18
+timm_name: resnet18.a1_in1k      # record weight hash in the run config
+pretrained: true
+output_stride: 16                # layer4 dilated; all parts on this layer

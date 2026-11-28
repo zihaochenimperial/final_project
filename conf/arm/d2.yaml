@@ -1,0 +1,6 @@
+name: d2
+concept_layer: true
+readout: concept
+region: true
+presence: true
+sdf: {loss: kervadec_boundary}

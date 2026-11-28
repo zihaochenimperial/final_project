@@ -1,0 +1,20 @@
+# data & artifacts (never in git)
+data/raw/
+cache/
+checkpoints/
+wandb/
+outputs/
+multirun/
+*.ckpt
+*.pt
+# personal
+CLAUDE.local.md
+.claude/settings.local.json
+.unlock/
+.env
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/

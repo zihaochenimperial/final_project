@@ -1,0 +1,6 @@
+name: c4
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: perturbed_contour, width_px: 2, hausdorff_px: 2}   # sweep {1,2,4,8}

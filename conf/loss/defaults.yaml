@@ -1,0 +1,7 @@
+# Loss weights before auxiliary-gradient calibration (see config.aux_grad_calibration)
+lambda_R: 1.0
+lambda_P: 1.0
+lambda_S: 1.0
+lambda_C: 1.0
+lambda_G: 0.0
+eps: 1.0e-6

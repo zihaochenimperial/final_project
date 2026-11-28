@@ -1,0 +1,6 @@
+name: b
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: part_contour, width_px: 2}

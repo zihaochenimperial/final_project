@@ -1,0 +1,5 @@
+name: dinov2_vitb14
+timm_name: vit_base_patch14_dinov2.lvd142m
+pretrained: true
+patch: 14
+purpose: Phase 3 pilot / Phase 5 transfer

@@ -1,0 +1,44 @@
+# DECISIONS.md · 决策记录（ADR）
+
+> 格式：编号 / 日期 / 背景 / 选项 / 决定 / 后果 / 证据。只追加；推翻旧决定要写新 ADR 并引用旧编号。
+> 门槛签字也写在这里（"G0 通过，签字：___"）。
+
+## ADR-001 · 2026-11-28 · 方法改名 FATE → SurroundNP
+- 背景：FATE 与 WeBank 联邦学习框架、AAAI 2025 FATE、arXiv 2606.17334 / 2504.09828，以及负责任 AI 的 FATE 缩写重名；账户中 fate-research 插件属于另一个项目（MuSc/CorrCLIP）。
+- 选项：SurroundNP / ANNULUS / CFAR-Part。
+- 决定：主名 SurroundNP（Surround Neyman–Pearson supervision），代码包名 `snp`；备选 ANNULUS。
+- 后果：投稿前在 GitHub/Scholar 终检重名；本仓库用 hook 拦截 fate-research skill。
+- 证据：总报告 §9.3。
+
+## ADR-002 · 2026-11-28 · 新增对照 D3 = PPC-port
+- 背景：PPC loss（arXiv 2611.02305）在医学分割中已用"物体外侧环带"做难负样本，是最近邻工作。
+- 决定：按论文公式重实现为 D3，与 SNP、C5 同预算比较；论文正面引用 PPC、Wang TIP 2024、Contextrast。
+- 后果：H4 的判读包含 SNP vs D3。
+- 证据：总报告 §2.1、§2.2。
+
+## ADR-003 · 2026-11-28 · 采用 v2 协议
+- 决定：guard band 环带；主定理改为分布无关（cos²θ 恒等式 + Cantelli）；骨干统一 stride 16（R50 主、R18 迭代）；flux 降为可选；PartImageNet 提前到 Phase 3；NeurIPS 按最早预测截稿规划；B 类保底为 Pattern Recognition / ICASSP 2028；开跑前冻结协议（MANIFEST、splits、eval-v1.0、protocol_v1、prereg-v1、seeds、每臂 16 次搜索）。
+- 证据：EXPERIMENT_PLAN v2 节、总报告。
+
+## ADR-004 · 2026-11-28 · 冻结 hook 按 tag 触发
+- 背景：v2 协议要求 hook 拦截 PREREG.md、splits/、src/snp/eval/。但这些文件本身要在 Phase 0 编写，如果一律拦截，Phase 0 无法进行。
+- 决定：
+  - `ANCHOR.md`、`data/MANIFEST*`、`logs/TEST_ACCESS.log`：始终拦截（ANCHOR 可由人工 `.unlock/ANCHOR` 解锁）。
+  - `PREREG.md`、`splits/`：tag `prereg-v1` 存在后拦截。
+  - `src/snp/eval/`、`conf/eval/`、`tests/golden/`：tag `eval-v1.0` 存在后拦截，人工 `.unlock/EVAL` 解锁。
+- 后果：打 tag 就是冻结动作，必须由你执行。打 tag 后运行 `scripts/freeze.sh` 设置只读权限。
+- 证据：`.claude/hooks/protect-paths.sh`、`tests/test_hooks.py`。
+
+## ADR-005 · 2026-11-28 · 定稿 v3 合并裁决
+- 背景：v1 计划、v2 更新节与总报告在多处冲突（假设编号、seed、搜索预算、日期、G0 门槛、容差等）。
+- 决定：优先级为 v2 > 总报告 > v1；逐项裁决见 `docs/EXPERIMENT_PLAN.md` 附录 A。假设统一为 H1–H7。
+- 后果：PREREG 按定稿编号书写；旧文档中的编号以附录 A 的映射为准。
+
+<!-- 门槛签字区 -->
+## 门槛签字
+| 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
+|---|---|---|---|---|
+| G0 | | | | |
+| G1 | | | | |
+| G2 | | | | |
+| G3 | | | | |

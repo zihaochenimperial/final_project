@@ -1,0 +1,20 @@
+# Frozen with tag eval-v1.0. Changing anything here requires .unlock/EVAL + ADR + version bump.
+version: protocol_v1
+upsample: bilinear_align_corners_false
+image_size: 224
+feature_stride: 16
+annulus: {g_px: 16, r_px: 16}          # = 1 feature cell each; report g_px=0 variant too
+pointing_game_tol_px: 15
+boundary_f_tol_px: 2
+iou_binarize: top_q_gt_area_fraction
+nd_iou_quantile: 0.995
+fpr_tpr: 0.95
+fpr_threshold_split: val
+conformal_split: calib
+conformal_alphas: [0.01, 0.05, 0.1]
+conformal_delta: 0.1                   # calibration-conditional variant
+mondrian_groups: [part, class]
+min_absent_per_group_report: 30
+primary_metrics: [surround_leakage, part_ap, same_class_absent_fpr95]
+parts: TODO_after_phase0_audit
+whole_object_attributes_excluded: [metallic, hairy, wet, tall, long, rectangular, patterned]

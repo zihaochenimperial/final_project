@@ -1,0 +1,8 @@
+name: rival10
+root: ${oc.env:SNP_DATA_ROOT,data/raw/rival10}
+manifest: data/MANIFEST_rival10_v1.sha256
+image_size: 224
+num_classes: 10
+# 11 local-mask attributes; final inclusion list is frozen in PREREG after the Phase 0 audit
+candidate_parts: [TODO_from_audit]
+whole_object_attributes: [metallic, hairy, wet, tall, long, rectangular, patterned]
