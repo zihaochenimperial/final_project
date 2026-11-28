@@ -1,6 +1,6 @@
 ---
 name: fairness-check
-description: Check that two or more SurroundNP arms/runs are comparable (only the arm field differs; same split hash, params, steps, search budget, aux-gradient ratio, B/C positive pixels). Use before merging any arm or comparing runs.
+description: Check that two or more WARDEN arms/runs are comparable (only the arm field differs; same split hash, params, steps, search budget, aux-gradient ratio, B/C positive pixels). Use before merging any arm or comparing runs.
 ---
 # fairness-check
 

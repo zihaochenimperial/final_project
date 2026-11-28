@@ -1,6 +1,6 @@
 import numpy as np
 
-from snp.data.quality import mask_quality, morph_stability
+from warden.data.quality import mask_quality, morph_stability
 
 
 def test_quality_ordering():

@@ -1,4 +1,4 @@
-# IDEA-003 · 把 SurroundNP 即插即用到 SL-CBM
+# IDEA-003 · 把 WARDEN 即插即用到 SL-CBM
 - 观察到的现象：审稿人可能会质疑这个损失只适用于 CNN 滤波器结构。
 - 一句话机制：在 SL-CBM 的概念显著图上加 L_SNR + L_CFAR。
 - ANCHOR 条款：A3

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Build / check hash manifests.
 
-  python scripts/manifest.py eval [--check]            -> src/snp/eval/EVAL_MANIFEST.json
+  python scripts/manifest.py eval [--check]            -> src/warden/eval/EVAL_MANIFEST.json
   python scripts/manifest.py data --root DIR [--check] -> data/MANIFEST_rival10_v1.sha256
 """
 import argparse
@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import ROOT, sha256_file  # noqa: E402
 
-EVAL_FILES = ["src/snp/eval", "conf/eval", "tests/golden"]
-EVAL_MANIFEST = ROOT / "src/snp/eval/EVAL_MANIFEST.json"
+EVAL_FILES = ["src/warden/eval", "conf/eval", "tests/golden"]
+EVAL_MANIFEST = ROOT / "src/warden/eval/EVAL_MANIFEST.json"
 DATA_MANIFEST = ROOT / "data/MANIFEST_rival10_v1.sha256"
 
 

@@ -7,13 +7,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from snp.data.splits import load_splits, split_hash  # noqa: E402
+from warden.data.splits import load_splits, split_hash  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=os.environ.get("SNP_DATA_ROOT", ROOT / "data/raw/rival10"))
+    ap.add_argument("--root", default=os.environ.get("WARDEN_DATA_ROOT", ROOT / "data/raw/rival10"))
     ap.add_argument("--splits", default=ROOT / "splits/rival10_v1.json")
     ap.add_argument("--expect-split-hash", default=None)
     a = ap.parse_args()

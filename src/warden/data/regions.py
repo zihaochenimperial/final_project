@@ -1,4 +1,4 @@
-"""Region geometry for SurroundNP (EXPERIMENT_PLAN §5.2).
+"""Region geometry for WARDEN (EXPERIMENT_PLAN §5.2).
 
 Conventions
 -----------

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ALWAYS = ["ANCHOR.md", "data/MANIFEST", "logs/TEST_ACCESS.log"]
 AFTER_PREREG = ["PREREG.md", "splits/"]
-AFTER_EVAL = ["src/snp/eval/", "conf/eval/", "tests/golden/"]
+AFTER_EVAL = ["src/warden/eval/", "conf/eval/", "tests/golden/"]
 
 
 def sh(*a):

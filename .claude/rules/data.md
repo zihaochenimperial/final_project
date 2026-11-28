@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/snp/data/**"
+  - "src/warden/data/**"
   - "scripts/build_cache.py"
   - "scripts/make_splits.py"
   - "splits/**"

@@ -1,8 +1,0 @@
-{
-  "conf/eval/protocol_v1.yaml": "ae948f6cd65093acbff4ef823236306db36c5d4b2cd9c9bcef579f76eb74ef78",
-  "src/snp/eval/__init__.py": "fa66e294a28a322d70d3b5abcd184227a791453631c9775ffdb6290a234586af",
-  "src/snp/eval/metrics.py": "95f9146ccd7237bb1426c4aca78c45ec974a8495472e3ab599eedd1e9b1b7970",
-  "src/snp/eval/protocol.py": "5477e88a4b807f0fa5a95ba1bbe5c9fd72f51446981bc60428665ea27feb1d90",
-  "tests/golden/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "tests/golden/cases.py": "5bf65d2a3bdcabfb1b6b93924f3537aa188353b0e1a88d2a88d898de8dbc172c"
-}

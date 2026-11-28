@@ -23,7 +23,7 @@ jobs:
       - name: 3 · manifest hashes
         run: |
           .venv/bin/python scripts/manifest.py eval --check
-          test -f splits/rival10_v1.json && .venv/bin/python -c "import sys; sys.path.insert(0,'src'); from snp.data.splits import load_splits; load_splits('splits/rival10_v1.json'); print('split hash OK')" || echo "no split file yet"
+          test -f splits/rival10_v1.json && .venv/bin/python -c "import sys; sys.path.insert(0,'src'); from warden.data.splits import load_splits; load_splits('splits/rival10_v1.json'); print('split hash OK')" || echo "no split file yet"
       - name: 4 · prereg-guard
         if: github.event_name == 'pull_request'
         run: .venv/bin/python scripts/prereg_guard.py --base origin/${{ github.base_ref }}

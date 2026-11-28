@@ -1,4 +1,4 @@
 name: partimagenet
-root: ${oc.env:SNP_PIN_ROOT,data/raw/partimagenet}
+root: ${oc.env:WARDEN_PIN_ROOT,data/raw/partimagenet}
 exclude_overlap_with: rival10   # drop ImageNet ids shared with RIVAL10
 image_size: 224

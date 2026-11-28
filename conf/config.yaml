@@ -31,5 +31,5 @@ aux_grad_calibration:
   target_ratio: 0.30     # step-0 ||grad aux|| = 0.30 * ||grad CE||, then only a shared scale is searched
 
 wandb:
-  project: surroundnp
+  project: warden
   group: ${arm.name}

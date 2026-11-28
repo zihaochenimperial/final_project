@@ -1,7 +1,7 @@
 """Property tests and cross-checks against independent brute-force implementations."""
 import numpy as np
 
-from snp.eval import metrics as m
+from warden.eval import metrics as m
 
 rng = np.random.default_rng(0)
 

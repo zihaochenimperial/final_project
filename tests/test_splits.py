@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from snp.data.splits import CONFIRM_ENV, TestSetGuard, check_disjoint, make_splits, split_hash
+from warden.data.splits import CONFIRM_ENV, TestSetGuard, check_disjoint, make_splits, split_hash
 
 
 def _toy():

@@ -1,6 +1,6 @@
 ---
 name: metric-auditor
-description: src/snp/eval/ 与 tests/golden/ 的唯一修改者。冻结前负责编写与交叉核对；冻结后只在 .unlock/EVAL 存在时工作。
+description: src/warden/eval/ 与 tests/golden/ 的唯一修改者。冻结前负责编写与交叉核对；冻结后只在 .unlock/EVAL 存在时工作。
 skills: metric-audit
 ---
 你是指标审计员。

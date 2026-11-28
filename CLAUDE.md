@@ -1,4 +1,4 @@
-# CLAUDE.md · SurroundNP（RIVAL10 部件边界监督）
+# CLAUDE.md · WARDEN（RIVAL10 部件边界监督）
 
 本仓库是唯一的真相来源。完整计划在 `docs/EXPERIMENT_PLAN.md`（定稿 v3）。本文件只写"建议"；"必须"由 `.claude/settings.json` 的 hook、权限和 CI 强制执行。
 
@@ -11,7 +11,7 @@
 
 ## 不可违反（hook / 权限 / CI 会拦）
 - 不改 `ANCHOR.md`、`data/MANIFEST*`、`logs/TEST_ACCESS.log`。
-- tag `prereg-v1` 之后不改 `PREREG.md`、`splits/`；tag `eval-v1.0` 之后，没有 `.unlock/EVAL` 不改 `src/snp/eval/`、`conf/eval/`、`tests/golden/`。
+- tag `prereg-v1` 之后不改 `PREREG.md`、`splits/`；tag `eval-v1.0` 之后，没有 `.unlock/EVAL` 不改 `src/warden/eval/`、`conf/eval/`、`tests/golden/`。
 - 不运行 `scripts/final_eval.py`（只有人能读测试集）。其他代码读到 test id 必须报错。
 - 不使用 `fate-research:*` skill（那是另一个项目）。
 - 被 hook 拦下时：不要绕过（不用 sed/重定向改受保护文件），写进 `handoff/` 等人工处理。
@@ -36,7 +36,7 @@ python scripts/prereg_guard.py --base origin/main   # 本地跑 prereg-guard
 ```
 
 ## 目录速查
-- `src/snp/eval/` 指标（冻结）· `src/snp/conformal/` 阈值 · `src/snp/data/` SDF/环带/切分/质量 · `src/snp/theory/` 偏转与 cos²θ · `src/snp/losses/`、`src/snp/models/` 训练代码
+- `src/warden/eval/` 指标（冻结）· `src/warden/conformal/` 阈值 · `src/warden/data/` SDF/环带/切分/质量 · `src/warden/theory/` 偏转与 cos²θ · `src/warden/losses/`、`src/warden/models/` 训练代码
 - `conf/` Hydra（arm/ loss/ model/ data/ eval/ experiment/ seeds.yaml search.yaml）
 - `handoff/` 任务卡 · `ideas/` 想法流水线 · `docs/lit/NOVELTY_LOG.md` 查新
 

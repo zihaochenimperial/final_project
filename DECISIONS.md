@@ -34,6 +34,13 @@
 - 决定：优先级为 v2 > 总报告 > v1；逐项裁决见 `docs/EXPERIMENT_PLAN.md` 附录 A。假设统一为 H1–H7。
 - 后果：PREREG 按定稿编号书写；旧文档中的编号以附录 A 的映射为准。
 
+## ADR-006 · 2026-11-28 · 方法与项目改名 SurroundNP → WARDEN
+- 背景：用户决定统一使用新名字。
+- 决定：方法名和项目名改为 WARDEN（Whitened Annulus Rejection Detector with Error-bounded Null），取代 ADR-001 中的 SurroundNP。全称对应方法的四个要素：白化匹配滤波（P1）、环带零假设、拒绝 / 检测、有误差上界的零分布（CFAR + conformal）。
+- 改动：代码包 `snp` → `warden`（`src/warden/`）；臂 `snp` → `warden`（`conf/arm/warden.yaml`）；环境变量 `SNP_*` → `WARDEN_*`；W&B project `surroundnp` → `warden`。ADR-004 中的冻结路径相应变为 `src/warden/eval/`。ADR-001 至 ADR-005 的原文保留不改（只追加）。
+- 后果：改名发生在任何 tag、run 之前，不影响冻结协议。投稿前要在 GitHub / Scholar 终检重名：已知 NLP 安全领域有一个同名工作，WARDEN（ACL 2024，Embedding-as-a-Service 的后门水印），需要核实；领域不同，风险低到中。备选名沿用 ADR-001 的 ANNULUS。
+- 证据：本次提交。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

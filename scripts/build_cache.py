@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from _common import git, sha256_file  # noqa: E402
-from snp.data import regions as R  # noqa: E402
+from warden.data import regions as R  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -24,7 +24,7 @@ if __name__ == "__main__":
     ap.add_argument("--cache", default=ROOT / "cache", type=Path)
     ap.add_argument("--stride", type=int, default=16)
     a = ap.parse_args()
-    code_version = sha256_file(ROOT / "src/snp/data/regions.py")[:10]
+    code_version = sha256_file(ROOT / "src/warden/data/regions.py")[:10]
     manifest = {"code_version": code_version, "git": git("rev-parse", "HEAD"), "entries": {}}
     with open(a.index) as f:
         for row in csv.DictReader(f):

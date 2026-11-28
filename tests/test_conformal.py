@@ -2,13 +2,13 @@
 import numpy as np
 import pytest
 
-from snp.conformal import (
+from warden.conformal import (
     calibration_conditional_threshold,
     conformal_threshold,
     min_calibration_size,
     mondrian_thresholds,
 )
-from snp.conformal.split import empirical_fpr
+from warden.conformal.split import empirical_fpr
 
 REPS = 1000
 

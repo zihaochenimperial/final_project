@@ -1,7 +1,7 @@
 #!/bin/bash
 # SessionStart(startup|resume|compact): re-inject ANCHOR hard constraints, current phase/gate, recent commits.
 DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-echo "=== SurroundNP session context (from repo files; repo is the source of truth) ==="
+echo "=== WARDEN session context (from repo files; repo is the source of truth) ==="
 echo "--- ANCHOR §0 hard constraints ---"
 sed -n '/HARD-CONSTRAINTS:BEGIN/,/HARD-CONSTRAINTS:END/p' "$DIR/ANCHOR.md" | grep -v 'HARD-CONSTRAINTS'
 echo "--- PLAN: current phase / next gate ---"

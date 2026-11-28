@@ -1,16 +1,17 @@
-# SurroundNP 完整实验计划 · 定稿 v3
+# WARDEN 完整实验计划 · 定稿 v3
 
 > RIVAL10 部件边界监督 · 2026-11-28 · 锚点：`ANCHOR.md` v1
 > 本文合并了三份材料：v1 实验计划（FATE）、v2 更新节、权威总报告。三者冲突时按以下优先级裁决：**v2 更新节 > 总报告 > v1**。每条裁决都记在附录 A，对应 `DECISIONS.md` 的 ADR-005。
+> 方法名：WARDEN（Whitened Annulus Rejection Detector with Error-bounded Null），2026-11-28 由 SurroundNP 改名（ADR-006），代码包 `warden`。
 > 本文是仓库里唯一的完整计划。`PLAN.md` 只记录当前阶段和下一步；`PREREG.md` 冻结后，以 PREREG 为准。
 
 ---
 
 ## 1. 执行摘要
 
-**核心主张**：部件边界监督的价值不在于让模型"学会边缘"，而在于更换概念滤波器（匹配滤波器）的零假设：从"远背景"换成"部件紧邻、留有 guard band 的环带"。环带里有相邻部件和相似纹理，是最难区分的负样本。SurroundNP（Surround Neyman–Pearson supervision）把三件事统一到同一个检测偏转 d 上：部件定位、部件识别、部件缺席时的误报。它还能在训练前预测边界监督什么时候有用、什么时候有害。
+**核心主张**：部件边界监督的价值不在于让模型"学会边缘"，而在于更换概念滤波器（匹配滤波器）的零假设：从"远背景"换成"部件紧邻、留有 guard band 的环带"。环带里有相邻部件和相似纹理，是最难区分的负样本。WARDEN（Whitened Annulus Rejection Detector with Error-bounded Null）把三件事统一到同一个检测偏转 d 上：部件定位、部件识别、部件缺席时的误报。它还能在训练前预测边界监督什么时候有用、什么时候有害。
 
-**原创性定位**：在分割文献里，"把环带当难负样本"已有先例，包括 PPC loss（arXiv 2611.02305）、Wang et al. TIP 2024 和 Contextrast（CVPR 2024）。所以 SurroundNP 的原创内核放在下面四点，而不是"环带负样本"本身：
+**原创性定位**：在分割文献里，"把环带当难负样本"已有先例，包括 PPC loss（arXiv 2611.02305）、Wang et al. TIP 2024 和 Contextrast（CVPR 2024）。所以 WARDEN 的原创内核放在下面四点，而不是"环带负样本"本身：
 
 1. 以带 guard band 的环带作为概念滤波器 NP 检验的零分布，训练目标是 Fisher 偏转加训练期 CFAR 阈值。
 2. 一条分布无关的 cos²θ 恒等式，加上 Cantelli 界 `max(P_FA, P_miss) ≤ 1/(1+D/2)`。它能在训练前预测 region-only 监督会损失多少判别力。
@@ -52,9 +53,9 @@ v1 与总报告的假设编号互相冲突。定稿统一为 7 条，顺序是�
 |---|---|---|---|---|
 | **H1** 原题 | 部件边界监督 B 是否优于 region-only A。**预注册预测**（§5.8）：B 的 Boundary F 优于 A，但在三个主指标上与 A 等价 | B vs A；三个主指标用 TOST（等价界 δ 在 PREREG 写死），BF 用配对检验 | 若 B 在 ≥2 个主指标上显著优于 A，预测被证伪（照实报告） | A2, A3 |
 | **H2** | 部件特定边界 B 不劣于通用边缘 C | B vs C，正像素预算对齐 | C 显著优于 B 时证伪；C ≈ B 时结论为"部件特异性无用" | A2 |
-| **H3** | SurroundNP 优于 A | SNP vs A，三个主指标，Holm 校正 | 少于 2 个主指标 CI 不跨 0，或方向不一致 | A3 |
-| **H4** 机制判决 | 边界的价值来自环带难负样本；SNP 的 Fisher/CFAR 目标另有独立增益 | C5、D3 与 SNP、B、A 比较；C5 解释的 SL 增益比例 | C5 ≤ A 则"环带价值"被证伪；C5 解释 ≥70% 时，说明形式化的价值主要在解释和预测；SNP > C5 且 SNP > D3 时，Fisher/CFAR 有独立贡献 | A5 |
-| **H5** | SNP 降低同类缺席误报；conformal 阈值下实测误报率 ≤ α | FPR@95；α ∈ {0.01, 0.05, 0.1} 的校准误差 | FPR 不低于 A，或实测 FPR > α + 2·SE（二项） | A4 |
+| **H3** | WARDEN 优于 A | WARDEN vs A，三个主指标，Holm 校正 | 少于 2 个主指标 CI 不跨 0，或方向不一致 | A3 |
+| **H4** 机制判决 | 边界的价值来自环带难负样本；WARDEN 的 Fisher/CFAR 目标另有独立增益 | C5、D3 与 WARDEN、B、A 比较；C5 解释的 SL 增益比例 | C5 ≤ A 则"环带价值"被证伪；C5 解释 ≥70% 时，说明形式化的价值主要在解释和预测；WARDEN > C5 且 WARDEN > D3 时，Fisher/CFAR 有独立贡献 | A5 |
+| **H5** | WARDEN 降低同类缺席误报；conformal 阈值下实测误报率 ≤ α | FPR@95；α ∈ {0.01, 0.05, 0.1} 的校准误差 | FPR 不低于 A，或实测 FPR > α + 2·SE（二项） | A4 |
 | **H6** 预测律 | Δ_p 随 1−cos²θ_p、log s_p、q_p 增大；s_p < 2 的部件收益接近 0 甚至为负 | 留一部件 Spearman ρ，置换检验 10⁴ 次 | ρ 的 95% CI 下界 ≤ 0 | A6 |
 | **H7** | 分类精度非劣；分类对部件滤波器的依赖更强、更有选择性 | 非劣效检验 + 抑制诊断 | top-1 差的 95% CI 下界 ≤ −0.5pp；或 DR、选择性不高于 A | A7 |
 
@@ -71,7 +72,7 @@ v1 与总报告的假设编号互相冲突。定稿统一为 7 条，顺序是�
 | **PPC loss**（arXiv 2611.02305，NEC 2026） | 用物体外侧环带做难负样本 | 分割解码器上的 InfoNCE；无 Fisher/NP、guard band、理论预测和缺席保证。作为 **D3 对照**正面比较 |
 | Wang et al. TIP 2024 boundary-aware prototype；Contextrast（CVPR 2024）/ Contextrast++ | 边界邻近像素是更难的负样本 | 都在分割任务里，不涉及概念滤波器 |
 | ICNN（CVPR 2018） | 一个滤波器对应一个部件；负模板处理缺席 | 无监督、无环带、无误报控制 |
-| Aniraj 等 2026（arXiv 2605.06095）、IsoPartFormer（2611.22853）、DisParQ（2610.09802） | 部件内泄漏 | 只在 ViT 上；用结构隔离缓解。SNP 是单阶段训练目标 |
+| Aniraj 等 2026（arXiv 2605.06095）、IsoPartFormer（2611.22853）、DisParQ（2610.09802） | 部件内泄漏 | 只在 ViT 上；用结构隔离缓解。WARDEN 是单阶段训练目标 |
 | SL-CBM（AAAI 2026，代码 Uzukidd/sl-cbm） | RIVAL10 概念定位，C-IoU | 唯一同数据集竞品：必比，并对齐 C-IoU |
 | Rao Energy（ICCV 2023）、ALIGN（AAAI 2026）、CAMAL（2605.08325）、AIM（ICCV 2025）、RRR | mask 引导训练 | 负样本都是"mask 外的全部区域"，即理论里的 region-only 情形 |
 | Conformal limited-FP（ICML 2022）、conformal CBM、NP 分类、DL-CFAR | 带误报保证的阈值 | 工具已有；新意在于零分布定义（同类缺席 + 环带）与 Mondrian 分组 |
@@ -80,9 +81,9 @@ v1 与总报告的假设编号互相冲突。定稿统一为 7 条，顺序是�
 
 ---
 
-## 5. 方法：SurroundNP
+## 5. 方法：WARDEN
 
-SurroundNP 只修改损失和测试期阈值，不增加参数。所有臂共用同一个模型骨架，容量完全相同。
+WARDEN 只修改损失和测试期阈值，不增加参数。所有臂共用同一个模型骨架，容量完全相同。
 
 ### 5.1 自建概念滤波器模型（所有臂共用）
 
@@ -116,7 +117,7 @@ F = 其余                                  远背景
 L_A = L_CE + λ_R Σ_{p: a_p=1} (1 − Dice(σ(Z̄_p), M̃_p)) + λ_P Σ_p BCE(ℓ_p, a_p)
 ```
 
-**SurroundNP** 在 A 的基础上加两项必选项和一项可选项：
+**WARDEN** 在 A 的基础上加两项必选项和一项可选项：
 
 ```
 L_SNP = L_A + λ_S L_SNR + λ_C L_CFAR [+ λ_G L_flux]
@@ -171,7 +172,7 @@ L_flux = −Σ_p q_p Σ_{u∈B∪O} ⟨∇Ā_p, −∇φ_p⟩ / (‖∇Ā_p‖ +
 | A | region-only | 概念层 + Dice + 存在 BCE | 导师要求的 baseline |
 | B | + part boundary | A + HED class-balanced BCE；目标为部件轮廓带（上采样后 2 px 宽） | 原题的字面实现；正像素数记为 N_B |
 | C | + generic edge | 损失与 B 相同；目标为 PiDiNet 边缘（NMS + 阈值），取物体 bbox 内 top-k，正像素数 = N_B（误差 ≤1%） | image-edge 对照 |
-| **SNP** | SurroundNP | A + SNR + CFAR（+flux）+ q 加权 + guard band；测试期用 conformal 阈值 | 本文方法 |
+| **WARDEN** | WARDEN | A + SNR + CFAR（+flux）+ q 加权 + guard band；测试期用 conformal 阈值 | 本文方法 |
 | C2 | shuffled-part contour | 同类其他图像的同一部件轮廓，按 bbox 对齐 | 排除"任意部件形状先验" |
 | C3 | wrong-part contour | 同一图像中另一个部件的轮廓 | 排除"图内任意边界" |
 | C4 | perturbed contour | 形态学/弹性扰动，Hausdorff δ ∈ {1, 2, 4, 8} px | 边界质量的剂量曲线 |
@@ -233,7 +234,7 @@ SL-CBM（必比，原生 RIVAL10）、Rao Energy、RRR、CBM（Koh 2020）、ICN
 
 ## 8. 统计与预注册
 
-- **Seeds**：固定为 [0..9]。试错阶段 3 个；主表的关键比较（A / B / C / SNP / C5 / D3 × R50）用 10 个；其余 5 个。
+- **Seeds**：固定为 [0..9]。试错阶段 3 个；主表的关键比较（A / B / C / WARDEN / C5 / D3 × R50）用 10 个；其余 5 个。
 - **配对比较**：同一张图在两个臂上的指标差做 Wilcoxon 符号秩检验；seed 级（n = 10）也做一次。CI 用"先抽 seed、再抽图像"的层次 bootstrap，10⁴ 次。
 - **多重比较**：每个假设内部用 Holm 校正。效应量：图像级报 Cliff's δ，seed 级报配对 Cohen's d。
 - **等价 / 非劣**：H1 用 TOST，等价界写进 PREREG；H7 要求 top-1 差的 95% CI 下界 > −0.5pp。
@@ -251,8 +252,8 @@ Phase 1–3 用 R18 × 3 seeds 快速试错，Phase 4 才跑完整矩阵。每�
 |---|---|---|---|
 | **Phase 0** 审计与冻结 | 12-01 → 12-20 | 仓库与强制层；RIVAL10 下载和 MANIFEST；切分（train/val/calib = 16,878/2,110/2,110，按类分层；test 5,286 不动）；审计 11 个局部部件的面积、s_p（stride 16）、q_p、(部件, 类别) 缺席计数、多连通比例，每部件人工目检 50 张；SDF / 环带 / 轮廓 / PiDiNet 缓存；金标准测试；在冻结 R50 特征上做事前 θ_p、D*_p 和线性/MLP 探针；PREREG 定稿；索取导师内部代码 | **G0（12-20）**：至少 6 个部件同时满足 calib 中缺席图 ≥ 19 张且 stride 16 下中位 s_p ≥ 1（目标 8 个）。不满足时，α 放宽到 0.1 或合并类别，并把 PartImageNet 升为主数据之一 |
 | **Phase 1** baseline | 12-21 → 01-17 | P0、A、B、C 的 Optuna 搜索和 R18 × 3；验证 B/C 正像素匹配和梯度范数匹配；训练后 θ_p | **G1（01-17）**：A 的 top-1 与 P0 相差 ≤ 1pp；A 的 SL 低于 P0 的 Grad-CAM；fairness-check 全部 PASS |
-| **Phase 2** 机制与方法 | 01-18 → 02-14 | SNP v1、C5、D2、D3、C2–C4（R18 × 3）；消融：逐项去掉 SNR/CFAR/flux/q，扫 g、r，三种初始化，m，PCGrad 开关（记录梯度余弦） | **G2（02-14）**：读 H1–H4 的方向。若 B ≈ A 且 C5 ≈ A（主指标差的 CI 都跨 0），转为"边界何时无用"的实证路线 |
-| **Phase 3** 跨数据集预实验 | 02-15 → 02-28 | PartImageNet 上的 A/B/C/SNP/C5（R18 × 3），排除与 RIVAL10 重叠的图像；DINOv2 预实验 | **G3（02-28）**：SNP 对 A 在至少 2 个主指标上 CI 不跨 0，top-1 非劣，且 PartImageNet 上方向一致 → 评估是否冲 ICCV 2027（预测截稿约 03-01 / 03-05，写作必须在 2 月并行）；否则转 NeurIPS 2027 |
+| **Phase 2** 机制与方法 | 01-18 → 02-14 | WARDEN v1、C5、D2、D3、C2–C4（R18 × 3）；消融：逐项去掉 SNR/CFAR/flux/q，扫 g、r，三种初始化，m，PCGrad 开关（记录梯度余弦） | **G2（02-14）**：读 H1–H4 的方向。若 B ≈ A 且 C5 ≈ A（主指标差的 CI 都跨 0），转为"边界何时无用"的实证路线 |
+| **Phase 3** 跨数据集预实验 | 02-15 → 02-28 | PartImageNet 上的 A/B/C/WARDEN/C5（R18 × 3），排除与 RIVAL10 重叠的图像；DINOv2 预实验 | **G3（02-28）**：WARDEN 对 A 在至少 2 个主指标上 CI 不跨 0，top-1 非劣，且 PartImageNet 上方向一致 → 评估是否冲 ICCV 2027（预测截稿约 03-01 / 03-05，写作必须在 2 月并行）；否则转 NeurIPS 2027 |
 | **Phase 4** 完整矩阵 | 03-01 → 03-31 | 主臂 × R50 × 10 seeds，R18 × 5；C2–C4、D2、D3 各 5 seeds；conformal 评估（α 三档，含 Mondrian 和 calibration-conditional）；抑制诊断；部件遮挡（灰块/纹理，对照为等面积随机遮挡） | — |
 | **Phase 5** 泛化与预测 | 04-01 → 04-20 | PartImageNet++、Pascal-Part；外部基线；DINOv2 ViT-B/14 迁移；SAM 3 伪 mask；H6 留一部件检验 | — |
 | **Phase 6** 写作与投稿 | 04-21 → 05-03 | 图表只从 `make_tables.py` 生成；red-team 按 §18 逐条攻击；NeurIPS 摘要 05-03、全文 05-05（按最早预测） | — |
@@ -266,7 +267,7 @@ Phase 1–3 用 R18 × 3 seeds 快速试错，Phase 4 才跑完整矩阵。每�
 | 阶段 | 训练次数（不含搜索） | 搜索 | 内容 |
 |---|---|---|---|
 | Phase 1 | 14 | 4 臂 × 16 | P0/A/B/C × 3 seeds + 从头训练的 R18 2 次 |
-| Phase 2 | 约 60 | SNP、C5、D2、D3 各 16 | 7 个臂 × 3 seeds + 约 13 个消融配置 × 3 seeds |
+| Phase 2 | 约 60 | WARDEN、C5、D2、D3 各 16 | 7 个臂 × 3 seeds + 约 13 个消融配置 × 3 seeds |
 | Phase 3 | 18 | 0 | PartImageNet 5 臂 × 3 + DINOv2 预实验 |
 | Phase 4 | 约 120 | 0 | 6 个关键臂 × R50 × 10 + 主臂 × R18 × 5 + 对照 × 5 |
 | Phase 5 | 约 40 | 外部基线各 16 | 跨数据集 + 外部基线 + ViT + SAM |
@@ -298,13 +299,13 @@ Phase 1–3 用 R18 × 3 seeds 快速试错，Phase 4 才跑完整矩阵。每�
 | RIVAL10 原始数据 | 服务器 `data/raw/rival10/`（不进 git） | 只读权限；`data/MANIFEST_rival10_v1.sha256` | `scripts/verify_data.py` 在每次训练启动时运行，不一致就退出 |
 | 切分 | `splits/rival10_v1.json` | sha256 写进 PREREG；hook 拦截编辑 | 每个 run 的 config 记录 split_hash |
 | 派生缓存 | `cache/<类型>/<mask_hash>_<代码版本>/` | 只由 `scripts/build_cache.py` 生成，新版本写新目录 | `cache/MANIFEST.json` + 抽样重算 |
-| 指标与评测代码 | `src/snp/eval/` | git tag `eval-v1.0`；`src/snp/eval/EVAL_MANIFEST.json` | `tests/golden/`，误差 ≤ 1e-6 |
+| 指标与评测代码 | `src/warden/eval/` | git tag `eval-v1.0`；`src/warden/eval/EVAL_MANIFEST.json` | `tests/golden/`，误差 ≤ 1e-6 |
 | 评测协议参数 | `conf/eval/protocol_v1.yaml` | 随 eval-v1.0 一起打 tag | 同上 |
 | PREREG | `PREREG.md` | tag `prereg-v1` + OSF 时间戳 | 论文引用 tag 对应的 commit hash |
 | seed 与搜索预算 | `conf/seeds.yaml`、`conf/search.yaml` | 写进 PREREG | fairness-check |
 | 权重与环境 | `conf/model/*.yaml`、`uv.lock` | 权重名 + 哈希；torch/CUDA 版本锁定 | 每个 run 把 pip freeze 上传 W&B |
 
-**冻结的触发时机（定稿新增，见 ADR-004）**：hook 对 `PREREG.md` 和 `splits/` 的拦截，在 tag `prereg-v1` 存在后生效；对 `src/snp/eval/` 和 `conf/eval/` 的拦截，在 tag `eval-v1.0` 存在后生效。这样 Phase 0 才能编写这些文件。`ANCHOR.md`、`data/MANIFEST*` 和 `logs/TEST_ACCESS.log` 始终拦截。
+**冻结的触发时机（定稿新增，见 ADR-004）**：hook 对 `PREREG.md` 和 `splits/` 的拦截，在 tag `prereg-v1` 存在后生效；对 `src/warden/eval/` 和 `conf/eval/` 的拦截，在 tag `eval-v1.0` 存在后生效。这样 Phase 0 才能编写这些文件。`ANCHOR.md`、`data/MANIFEST*` 和 `logs/TEST_ACCESS.log` 始终拦截。
 
 **测试集访问**：测试集只能通过 `scripts/final_eval.py --confirm-test` 读取，其他代码读到 test id 就报错。每次访问都自动追加到 `logs/TEST_ACCESS.log`（时间、commit、run id、调用人）。主表每个臂只跑一次，访问次数写进论文附录。智能体无权调用 final_eval.py（`permissions.deny`），只有你手动跑。
 
@@ -319,12 +320,12 @@ Phase 1–3 用 R18 × 3 seeds 快速试错，Phase 4 才跑完整矩阵。每�
 仓库是唯一的真相来源。"建议"写进 CLAUDE.md 和 rules；"必须"由 hook、权限和 CI 强制执行。
 
 ```
-final_project/                    (= surroundnp)
+final_project/                    (= warden)
 ├── ANCHOR.md CLAUDE.md PLAN.md PREREG.md DECISIONS.md EXPERIMENT_LOG.md
 ├── conf/        Hydra: config.yaml data/ model/ arm/ loss/ experiment/ eval/protocol_v1.yaml seeds.yaml search.yaml
 ├── splits/      rival10_v1.json（冻结）
 ├── data/        MANIFEST_*.sha256（进 git）；raw/ 不进 git
-├── src/snp/     data/ models/ losses/ conformal/ theory/ eval/（冻结，含 EVAL_MANIFEST.json）
+├── src/warden/     data/ models/ losses/ conformal/ theory/ eval/（冻结，含 EVAL_MANIFEST.json）
 ├── scripts/     verify_data make_splits build_cache audit_masks train final_eval make_tables manifest fairness_check prereg_guard
 ├── tests/       golden/（合成玩具图 + 金标准值）+ 单元测试
 ├── ideas/       INBOX.md cards/ parking_lot.md
@@ -353,7 +354,7 @@ final_project/                    (= surroundnp)
 
 **分支**：`main` 受保护；每个臂一个 `exp/<臂名>` 分支加 worktree；快速试错用 `vibe/<IDEA-id>`，不直接合并；`paper` 分支只改 `paper/`。
 
-**rules**（按路径加载）：`eval.md`（src/snp/eval/**、conf/eval/**）、`data.md`（src/snp/data/**、scripts/build_cache.py、splits/**）、`experiments.md`（conf/arm/**、conf/loss/**、src/snp/losses/**）、`paper.md`（paper/**）。
+**rules**（按路径加载）：`eval.md`（src/warden/eval/**、conf/eval/**）、`data.md`（src/warden/data/**、scripts/build_cache.py、splits/**）、`experiments.md`（conf/arm/**、conf/loss/**、src/warden/losses/**）、`paper.md`（paper/**）。
 
 ---
 
@@ -365,9 +366,9 @@ final_project/                    (= surroundnp)
 |---|---|---|
 | lit-scout | tools: Read, Grep, Glob, WebSearch, WebFetch, Write；memory: project | `docs/lit/` |
 | data-auditor（只在 Phase 0） | memory: project | `docs/data_audit.md`；冻结前的 `splits/` |
-| implementer | isolation: worktree；skills: fairness-check | `src/snp/{losses,models,data}`、`conf/arm/`、`conf/loss/`、`tests/`（必须新增测试） |
+| implementer | isolation: worktree；skills: fairness-check | `src/warden/{losses,models,data}`、`conf/arm/`、`conf/loss/`、`tests/`（必须新增测试） |
 | runner | permissionMode: dontAsk；只放行 Read 和指定的 Bash 命令 | `EXPERIMENT_LOG.md`、`results/` |
-| metric-auditor | skills: metric-audit；只在 `.unlock/EVAL` 存在时工作（冻结前除外） | `src/snp/eval/`、`tests/golden/` |
+| metric-auditor | skills: metric-audit；只在 `.unlock/EVAL` 存在时工作（冻结前除外） | `src/warden/eval/`、`tests/golden/` |
 | analyst | disallowedTools: Edit, Write | 无（报告输出到对话） |
 | red-team | disallowedTools: Edit, Write；冷读 | 无（结论由主会话写进 handoff/） |
 | writer | 只用生成的表 | `paper/` |
@@ -401,7 +402,7 @@ final_project/                    (= surroundnp)
 | 6 | 子智能体记忆 | `.claude/agent-memory/<名字>/MEMORY.md`（进 git） | 看过的论文、反复出现的问题 |
 | 7 | claude.ai Project | final project | ANCHOR 副本、计划索引、周报 |
 
-ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart hook 注入。每周五在会话里运行 /memory 审一次自动记忆。无人值守的集群任务可以设 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。本仓库里 `fate-research` 插件的 skill 由 hook 拦截；它的七阶段结构可以照搬，做成本项目的 snp-research 插件。
+ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart hook 注入。每周五在会话里运行 /memory 审一次自动记忆。无人值守的集群任务可以设 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。本仓库里 `fate-research` 插件的 skill 由 hook 拦截；它的七阶段结构可以照搬，做成本项目的 warden-research 插件。
 
 ---
 
@@ -433,9 +434,9 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 | 风险 | 在哪里发现 | 应对 |
 |---|---|---|
 | B ≈ A 且 C5 ≈ A | G2 | 转为实证论文："边界何时无用"，C2–C5 剂量曲线 + 梯度冲突分析 + 抑制协议，投 AAAI 2028 / TMM |
-| SNP ≈ C5 ≈ D3 | G2 | 机制论文："边界价值 = 环带，且可由 cosθ 预测" |
+| WARDEN ≈ C5 ≈ D3 | G2 | 机制论文："边界价值 = 环带，且可由 cosθ 预测" |
 | C ≈ B | G2 | 这本身就是结论；用 C5 解释"价值不在部件特异性" |
-| SNP ≈ A | G3 | 保留机制结论与 conformal 贡献；ICASSP 短文优先 |
+| WARDEN ≈ A | G3 | 保留机制结论与 conformal 贡献；ICASSP 短文优先 |
 | 小部件无收益 | Phase 2 | 这正是 P3 的预测，作为支持证据；配合 IDEA-002 |
 | 缺席样本不足 | G0 | α 放宽到 0.1 或合并类别；在 PartImageNet 上做 conformal |
 | polygon 太粗，q 普遍偏低 | G0 | 只保留 wheels / wings / beak / ears；PartImageNet 升为主数据之一 |
@@ -501,13 +502,13 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 
 | 冲突点 | v1 | 总报告 / v2 | 定稿 |
 |---|---|---|---|
-| 方法名 | FATE | SurroundNP | SurroundNP |
+| 方法名 | FATE | SurroundNP | WARDEN（ADR-006） |
 | 主骨干 / stride | R18 主；按 s_p 挂 layer3/4 | R50 主；统一 stride 16 | R50 主、R18 快速迭代；统一 stride 16；分层挂载改为消融 |
 | 环带 | r = ρ·stride，无 guard | guard band g ≥ 1 | O = dil(M, g+r) \ dil(M, g)，默认 g = r = 1 格 |
 | 部件数 / 通道 | 6–8 个部件，K_f 未定 | 11 × 4 + 468 = 512 | 总通道 512；P 由审计决定；K_f = 512 − 4P |
 | 搜索预算 | 每臂 12 组 | 每臂 16 次 Optuna | 16 次 |
 | seed | 主表 5（可升 10） | 主比较 10，其余 5 | 关键 6 臂 × R50 用 10 个，其余 5 个，试错 3 个 |
-| 假设编号 | H1 B>A … H6 分类 | H1 SNP>A … H6 conformal | 定稿 H1–H7（§3）。映射：v1 H1→H1，H2→H2，H3→H4，H4→H5，H5→H6，H6→H7；总报告 H1→H3，H2→H1，H3→H2，H4→H6，H5→H4，H6→H5+H7 |
+| 假设编号 | H1 B>A … H6 分类 | H1 WARDEN>A … H6 conformal | 定稿 H1–H7（§3）。映射：v1 H1→H1，H2→H2，H3→H4，H4→H5，H5→H6，H6→H7；总报告 H1→H3，H2→H1，H3→H2，H4→H6，H5→H4，H6→H5+H7 |
 | 阶段日期 | G1 01-10、G2 01-31 | G1 01-17、G2 02-14 | 采用总报告；Phase 4–6 重新排期，保证 NeurIPS 最早截稿 05-03 |
 | G0 门槛 | ≥6 部件（n ≥ 19 且 s ≥ 1） | ≥8 部件 n ≥ 19 | ≥6 部件同时满足两条（目标 8 个） |
 | PREREG 时间 | Phase 1 结束前 | Phase 1 开跑前 | 开跑前 |
@@ -515,7 +516,7 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 | pointing 容差 | 8 px | 15 px | 15 px（pointing game 的标准设置） |
 | BF 容差 | d | 2 px | 2 px |
 | 效应量 | Cliff's δ | 配对 Cohen's d | 图像级 Cliff's δ + seed 级 Cohen's d |
-| 指标代码目录 | src/fate/metrics | src/snp/eval（冻结） | src/snp/eval |
+| 指标代码目录 | src/fate/metrics | src/warden/eval（冻结） | src/warden/eval |
 | B 类保底 | AAAI 2028 / TMM | Pattern Recognition / ICASSP 2028 | A 类被拒后转 AAAI / ICLR / TIP / TMM；B 类保底为 ICASSP 2028 短文 / Pattern Recognition |
 | 冻结 hook 时机 | — | 一律拦截 | 按 tag 触发（ADR-004） |
 | 停用 fate-research | 建议停用 | 停用 | 用 Skill hook 在本仓库拦截 |

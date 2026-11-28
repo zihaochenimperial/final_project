@@ -1,6 +1,6 @@
 import numpy as np
 
-from snp.theory import deflection as T
+from warden.theory import deflection as T
 
 rng = np.random.default_rng(0)
 

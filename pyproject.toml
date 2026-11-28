@@ -1,7 +1,7 @@
 [project]
-name = "snp"
+name = "warden"
 version = "0.1.0"
-description = "SurroundNP: surround Neyman-Pearson supervision for part concept filters (RIVAL10)"
+description = "WARDEN: Whitened Annulus Rejection Detector with Error-bounded Null, for part concept filters (RIVAL10)"
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.26",

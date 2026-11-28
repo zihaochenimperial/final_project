@@ -22,14 +22,14 @@
 2. 部件识别 AP（宏平均），↑
 3. 同类缺席 FPR@95（阈值只在 val 上取），↓
 
-所有其他指标都是辅助指标，全部报告，不挑着报。定义见 `conf/eval/protocol_v1.yaml` 和 `src/snp/eval/`。
+所有其他指标都是辅助指标，全部报告，不挑着报。定义见 `conf/eval/protocol_v1.yaml` 和 `src/warden/eval/`。
 
 ## 4. 假设与证伪条件（H1–H7，见 EXPERIMENT_PLAN §3）
 - H1：B vs A。预测 B 的 BF 优于 A，三个主指标与 A 等价（TOST，等价界 δ_SL = `TODO`、δ_AP = `TODO`、δ_FPR = `TODO`）。若 ≥2 个主指标显著优于 A，预测被证伪。
 - H2：C 不显著优于 B。
-- H3：SNP vs A，在 ≥2 个主指标上 Holm 校正后 CI 不跨 0，且方向一致。
-- H4：C5 > A（SL），且报告 C5 解释的 SL 增益比例（阈值 70%）；比较 SNP vs C5、SNP vs D3。
-- H5：SNP 的 FPR@95 < A；conformal 实测 FPR ≤ α + 2·SE，α ∈ {0.01, 0.05, 0.1}。
+- H3：WARDEN vs A，在 ≥2 个主指标上 Holm 校正后 CI 不跨 0，且方向一致。
+- H4：C5 > A（SL），且报告 C5 解释的 SL 增益比例（阈值 70%）；比较 WARDEN vs C5、WARDEN vs D3。
+- H5：WARDEN 的 FPR@95 < A；conformal 实测 FPR ≤ α + 2·SE，α ∈ {0.01, 0.05, 0.1}。
 - H6：Spearman ρ(预测 Δ, 实测 Δ) 的留一部件 95% CI 下界 > 0；β1、β2、β3 > 0。
 - H7：top-1 差的 95% CI 下界 > −0.5pp；DR、选择性 > A。
 

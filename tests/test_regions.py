@@ -3,7 +3,7 @@ import itertools
 import numpy as np
 import pytest
 
-from snp.data import regions as R
+from warden.data import regions as R
 
 
 def brute_dist_to_mask(mask):

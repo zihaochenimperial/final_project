@@ -16,9 +16,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from snp.conformal import min_calibration_size  # noqa: E402
-from snp.data.quality import mask_quality  # noqa: E402
-from snp.data.regions import part_scale  # noqa: E402
+from warden.conformal import min_calibration_size  # noqa: E402
+from warden.data.quality import mask_quality  # noqa: E402
+from warden.data.regions import part_scale  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

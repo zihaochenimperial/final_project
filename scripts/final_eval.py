@@ -26,6 +26,6 @@ if __name__ == "__main__":
                       git("rev-parse", "HEAD"), a.run_id, a.arm, getpass.getuser()])
     with open(ROOT / "logs/TEST_ACCESS.log", "a") as f:
         f.write(line + "\n")
-    os.environ["SNP_CONFIRM_TEST"] = "1"
+    os.environ["WARDEN_CONFIRM_TEST"] = "1"
     print(f"logged test access: {line}")
     raise SystemExit("evaluation driver not implemented yet (TASK-010); access was logged")

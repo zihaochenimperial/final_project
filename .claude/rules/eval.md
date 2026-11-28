@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/snp/eval/**"
+  - "src/warden/eval/**"
   - "conf/eval/**"
   - "tests/golden/**"
 ---

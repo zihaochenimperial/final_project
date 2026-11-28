@@ -8,7 +8,7 @@ from collections import defaultdict
 
 import numpy as np
 
-CONFIRM_ENV = "SNP_CONFIRM_TEST"
+CONFIRM_ENV = "WARDEN_CONFIRM_TEST"
 
 
 def make_splits(train_ids, train_labels, test_ids, fractions=(0.8, 0.1, 0.1), seed=0) -> dict:

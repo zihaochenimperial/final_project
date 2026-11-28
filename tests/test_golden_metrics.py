@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from snp.conformal import conformal_threshold
-from snp.eval import metrics as m
+from warden.conformal import conformal_threshold
+from warden.eval import metrics as m
 from tests.golden.cases import GOLDEN, response_A, ring_mask_explicit, square_mask
 
 TOL = 1e-6

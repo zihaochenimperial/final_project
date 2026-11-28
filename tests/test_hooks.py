@@ -55,17 +55,17 @@ def test_prereg_and_splits_before_and_after_tag(proj):
 
 
 def test_eval_freeze_and_unlock(proj):
-    assert run_hook(proj, "src/snp/eval/metrics.py") == 0
+    assert run_hook(proj, "src/warden/eval/metrics.py") == 0
     tag(proj, "eval-v1.0")
-    for rel in ["src/snp/eval/metrics.py", "conf/eval/protocol_v1.yaml", "tests/golden/cases.py"]:
+    for rel in ["src/warden/eval/metrics.py", "conf/eval/protocol_v1.yaml", "tests/golden/cases.py"]:
         assert run_hook(proj, rel) == 2, rel
     (proj / ".unlock").mkdir(); (proj / ".unlock/EVAL").touch()
-    assert run_hook(proj, "src/snp/eval/metrics.py") == 0
+    assert run_hook(proj, "src/warden/eval/metrics.py") == 0
 
 
 def test_normal_paths_allowed(proj):
     tag(proj, "prereg-v1"); tag(proj, "eval-v1.0")
-    for rel in ["src/snp/losses/snr.py", "conf/arm/snp.yaml", "EXPERIMENT_LOG.md", "paper/main.tex"]:
+    for rel in ["src/warden/losses/snr.py", "conf/arm/warden.yaml", "EXPERIMENT_LOG.md", "paper/main.tex"]:
         assert run_hook(proj, rel) == 0, rel
 
 

@@ -1,6 +1,6 @@
 ---
 name: metric-audit
-description: After any change to src/snp/eval/ or tests/golden/, run golden tests, refresh EVAL_MANIFEST, and cross-check against reference implementations (Quantus, SL-CBM C-IoU, TorchCP). Produces a diff report.
+description: After any change to src/warden/eval/ or tests/golden/, run golden tests, refresh EVAL_MANIFEST, and cross-check against reference implementations (Quantus, SL-CBM C-IoU, TorchCP). Produces a diff report.
 ---
 # metric-audit
 

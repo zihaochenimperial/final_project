@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from snp.data.splits import make_splits, split_hash  # noqa: E402
+from warden.data.splits import make_splits, split_hash  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

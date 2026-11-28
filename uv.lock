@@ -5128,65 +5128,6 @@ wheels = [
 ]
 
 [[package]]
-name = "snp"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "pyyaml" },
-    { name = "scikit-image", version = "0.25.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "scikit-image", version = "0.26.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-]
-
-[package.optional-dependencies]
-crosscheck = [
-    { name = "quantus" },
-    { name = "torchcp" },
-]
-dev = [
-    { name = "pytest" },
-]
-train = [
-    { name = "grad-cam" },
-    { name = "hydra-core" },
-    { name = "omegaconf" },
-    { name = "optuna" },
-    { name = "timm" },
-    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "torchvision" },
-    { name = "wandb" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "grad-cam", marker = "extra == 'train'", specifier = ">=1.5" },
-    { name = "hydra-core", marker = "extra == 'train'", specifier = ">=1.3" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "omegaconf", marker = "extra == 'train'", specifier = ">=2.3" },
-    { name = "optuna", marker = "extra == 'train'", specifier = ">=3.6" },
-    { name = "pillow", specifier = ">=10.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "quantus", marker = "extra == 'crosscheck'", specifier = ">=0.5" },
-    { name = "scikit-image", specifier = ">=0.22" },
-    { name = "scipy", specifier = ">=1.11" },
-    { name = "timm", marker = "extra == 'train'", specifier = ">=1.0" },
-    { name = "torch", marker = "extra == 'train'", specifier = ">=2.3" },
-    { name = "torchcp", marker = "extra == 'crosscheck'", specifier = ">=1.0" },
-    { name = "torchvision", marker = "extra == 'train'", specifier = ">=0.18" },
-    { name = "wandb", marker = "extra == 'train'", specifier = ">=0.17" },
-]
-provides-extras = ["dev", "train", "crosscheck"]
-
-[[package]]
 name = "sqlalchemy"
 version = "2.0.58"
 source = { registry = "https://pypi.org/simple" }
@@ -5970,6 +5911,65 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/95/c9/61db514817fd1763146bb026be2ecf833547f1a1287c98441bfe0f95defa/wandb-0.31.2-py3-none-win_amd64.whl", hash = "sha256:07e67ac5c14aa43d6dea150a6100df479b47f9092c384b730b1f3407d1fdd542", size = 20127113, upload-time = "2026-11-21T01:10:03.059Z" },
     { url = "https://files.pythonhosted.org/packages/44/62/d411678a59d543fac18bcb3db5f4abeca498209fff95916d06680b1cac72/wandb-0.31.2-py3-none-win_arm64.whl", hash = "sha256:81663b302e0f4e6092f8131543819d268f1cc7edfbeb0a9f989e835a54430927", size = 18434495, upload-time = "2026-11-21T01:10:05.791Z" },
 ]
+
+[[package]]
+name = "warden"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pyyaml" },
+    { name = "scikit-image", version = "0.25.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scikit-image", version = "0.26.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.optional-dependencies]
+crosscheck = [
+    { name = "quantus" },
+    { name = "torchcp" },
+]
+dev = [
+    { name = "pytest" },
+]
+train = [
+    { name = "grad-cam" },
+    { name = "hydra-core" },
+    { name = "omegaconf" },
+    { name = "optuna" },
+    { name = "timm" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "torchvision" },
+    { name = "wandb" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "grad-cam", marker = "extra == 'train'", specifier = ">=1.5" },
+    { name = "hydra-core", marker = "extra == 'train'", specifier = ">=1.3" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "omegaconf", marker = "extra == 'train'", specifier = ">=2.3" },
+    { name = "optuna", marker = "extra == 'train'", specifier = ">=3.6" },
+    { name = "pillow", specifier = ">=10.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "quantus", marker = "extra == 'crosscheck'", specifier = ">=0.5" },
+    { name = "scikit-image", specifier = ">=0.22" },
+    { name = "scipy", specifier = ">=1.11" },
+    { name = "timm", marker = "extra == 'train'", specifier = ">=1.0" },
+    { name = "torch", marker = "extra == 'train'", specifier = ">=2.3" },
+    { name = "torchcp", marker = "extra == 'crosscheck'", specifier = ">=1.0" },
+    { name = "torchvision", marker = "extra == 'train'", specifier = ">=0.18" },
+    { name = "wandb", marker = "extra == 'train'", specifier = ">=0.17" },
+]
+provides-extras = ["dev", "train", "crosscheck"]
 
 [[package]]
 name = "xxhash"
