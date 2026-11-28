@@ -20,4 +20,4 @@
 ## 阻塞 / 等人工
 - 与 Project 中的 ANCHOR.md v1 逐字核对 §0，并粘贴 §1
 - 与导师确认：改名、D3、门槛、能否拿到内部 concept-filter 代码
-- 开启 main 分支保护；建 W&B project；建 OSF 项目
+- 建 W&B project；建 OSF 项目（main 分支保护与"直接合并到 main"冲突，见 ADR-007）

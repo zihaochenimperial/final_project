@@ -40,6 +40,10 @@ python scripts/prereg_guard.py --base origin/main   # 本地跑 prereg-guard
 - `conf/` Hydra（arm/ loss/ model/ data/ eval/ experiment/ seeds.yaml search.yaml）
 - `handoff/` 任务卡 · `ideas/` 想法流水线 · `docs/lit/NOVELTY_LOG.md` 查新
 
+## Git 流程（ADR-007）
+- 默认：工作在开发分支提交后，**直接合并到 `main` 并推送**（fast-forward 优先，否则 `git merge --no-ff`），不另开 PR。合并前本地必须通过 `pytest -q`、fairness-check 和 `python scripts/prereg_guard.py --base origin/main`。
+- 冻结动作（打 tag、写 MANIFEST）仍然只由人执行。
+
 ## 写作与交接
 - 不确定时写入 `handoff/`，不要猜。
 - 每周五：drift-check skill → 周报（本周任务卡、关键数字链接、新增 ADR），由人同步到 claude.ai Project。

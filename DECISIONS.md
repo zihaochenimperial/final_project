@@ -41,6 +41,12 @@
 - 后果：改名发生在任何 tag、run 之前，不影响冻结协议。投稿前要在 GitHub / Scholar 终检重名：已知 NLP 安全领域有一个同名工作，WARDEN（ACL 2024，Embedding-as-a-Service 的后门水印），需要核实；领域不同，风险低到中。备选名沿用 ADR-001 的 ANNULUS。
 - 证据：本次提交。
 
+## ADR-007 · 2026-11-28 · 默认直接合并到 main
+- 背景：用户要求完成的工作直接合并到 main，并以此作为以后的默认做法。
+- 决定：开发分支提交后直接合并到 `main` 并推送，不开 PR。CI 原本在 PR 上跑的四项检查，改为合并前在本地执行（pytest、fairness-check、manifest 校验、prereg-guard）；push 到 main 时 CI 仍会运行。
+- 后果：取代 EXPERIMENT_PLAN §13 中"main 只经 PR 合并"的设计。如果以后开启 main 分支保护并要求 PR，直接推送会被拒绝，届时需要再写 ADR 二选一。
+- 证据：用户指令（本会话）。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
