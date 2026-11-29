@@ -86,4 +86,5 @@ def test_relative_path_input(proj):
 def test_session_context(proj):
     out = subprocess.run([str(CTX)], text=True, capture_output=True,
                          env={"CLAUDE_PROJECT_DIR": str(proj), "PATH": "/usr/bin:/bin"}).stdout
-    assert "A1 " in out and "A7 " in out and "Phase 0" in out and "prereg-v1: not yet" in out
+    # the current-phase line from PLAN.md, whatever the phase is (was a literal "Phase 0" until PLAN_v3)
+    assert "A1 " in out and "A7 " in out and "当前阶段" in out and "prereg-v1: not yet" in out

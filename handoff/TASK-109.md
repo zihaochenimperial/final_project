@@ -6,4 +6,4 @@
 - 验收标准：`docs/audit/PILOT_AUDIT_GATE_REPORT.md` 按判据逐条 PASS/FAIL + 证据链接，列出需人决定的事项，然后停下等签字
 - 范围外：不开始任何新训练；不训练新模型；不读测试集
 - 产出位置：`docs/audit/PILOT_AUDIT_GATE_REPORT.md`
-- 状态：⬜
+- 状态：✅ 2026-11-29（报告完成，等人签字）
