@@ -6,4 +6,4 @@
 - 验收标准：`docs/audit/SEARCH_BUDGET.md`：三种方案的总 GPU·h（按实测耗时）
 - 范围外：方案由人选定并写 ADR；不训练新模型；不读测试集
 - 产出位置：`docs/audit/SEARCH_BUDGET.md`
-- 状态：⬜
+- 状态：✅ 2026-11-29（推荐方案 (c) 29 h；待人选定）
