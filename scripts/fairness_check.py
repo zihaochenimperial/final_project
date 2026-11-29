@@ -17,6 +17,7 @@ import yaml
 ALLOWED_ARM_KEYS = {
     "name", "concept_layer", "readout", "region", "presence", "boundary", "snr", "cfar",
     "flux", "annulus", "annulus_only", "sdf", "ppc", "test_threshold",
+    "region_erode_px", "annulus_neg", "leakage_energy",          # PLAN_v3 arms (TASK-108)
 }
 MUST_MATCH = ["split_hash", "n_params", "train_steps", "n_search_trials", "epochs", "batch_size",
               "backbone", "eval_version", "seed_list"]

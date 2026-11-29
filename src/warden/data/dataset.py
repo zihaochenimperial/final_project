@@ -20,7 +20,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 from .quality import morph_stability
-from .regions import area_downsample, contour_band, signed_distance
+from .regions import annulus, area_downsample, contour_band, eroded_mask, inward_band, misplaced_contour, signed_distance
 from .rival10 import ALL_ATTRS, Rival10
 from .splits import TestSetGuard
 
@@ -36,7 +36,8 @@ def load_same_class_groups(path) -> dict[str, list[str]]:
 class RivalParts(Dataset):
     def __init__(self, root, ids, splits, parts, same_class_groups, train=True, size=224, stride=16,
                  g_cells=1.0, r_cells=1.0, crop_scale=(0.6, 1.0), hflip=True, edge_dir=None,
-                 perturb_px: float = 0.0):
+                 perturb_px: float = 0.0, band_shift_px: float | None = None, band_width_px: float = 2.0,
+                 misplace_px: int = 0, erode_px: float = 0.0, ring_px: tuple | None = None):
         TestSetGuard(splits).check(ids)
         self.ds = Rival10(root)
         recs = {}
@@ -53,6 +54,11 @@ class RivalParts(Dataset):
         self.crop_scale, self.hflip = crop_scale, hflip
         self.edge_dir = Path(edge_dir) if edge_dir else None
         self.perturb_px = perturb_px     # C4: contour of M dilated/eroded by perturb_px (Hausdorff = perturb_px)
+        # PLAN_v3 (TASK-108); all default to "off", so existing arms get exactly the same items as before
+        self.band_shift_px, self.band_width_px = band_shift_px, band_width_px   # inward-shifted positive band
+        self.misplace_px = misplace_px   # misplaced contour: part contour translated by this many px
+        self.erode_px = erode_px         # region target from the mask eroded by this many px
+        self.ring_px = ring_px           # (g, w) px: pixel annulus for the annulus-negative / leakage-energy terms
 
     def __len__(self):
         return len(self.recs)
@@ -87,6 +93,8 @@ class RivalParts(Dataset):
         P, S, F = len(self.parts), self.size, self.size // self.stride
         out = {k_: np.zeros((P, F, F), np.float32) for k_ in ("I", "O", "B", "frac", "phi_cell")}
         mask224 = np.zeros((P, S, S), bool)
+        frac_region = np.zeros((P, F, F), np.float32) if self.erode_px > 0 else None
+        ring224 = np.zeros((P, S, S), bool) if self.ring_px else None
         contour = np.zeros((P, S, S), bool)
         present = np.zeros(P, np.float32)
         q = np.ones(P, np.float32)
@@ -113,8 +121,16 @@ class RivalParts(Dataset):
                 mp = phi <= sign * self.perturb_px
                 if mp.any() and not mp.all():
                     contour[pi] = contour_band(mp, 2.0)
+            elif self.band_shift_px is not None:
+                contour[pi] = inward_band(m, self.band_shift_px, self.band_width_px, phi)
             else:
                 contour[pi] = contour_band(m, 2.0, phi)
+            if self.misplace_px > 0:
+                contour[pi] = misplaced_contour(contour[pi], self.misplace_px, f"{rec.id}:{p}")
+            if frac_region is not None:
+                frac_region[pi] = area_downsample(eroded_mask(m, self.erode_px, phi), self.stride)
+            if ring224 is not None:
+                ring224[pi] = annulus(m, self.ring_px[0], self.ring_px[1], phi)
             phic = area_downsample(phi, self.stride) / self.stride
             out["phi_cell"][pi] = phic
             out["frac"][pi] = area_downsample(m, self.stride)
@@ -130,4 +146,8 @@ class RivalParts(Dataset):
         item.update({k_: torch.from_numpy(v) for k_, v in out.items()})
         if edge is not None:
             item["edge"] = torch.from_numpy(edge)
+        if frac_region is not None:
+            item["frac_region"] = torch.from_numpy(frac_region)
+        if ring224 is not None:
+            item["ring224"] = torch.from_numpy(ring224)
         return item

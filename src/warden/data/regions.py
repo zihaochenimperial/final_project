@@ -99,3 +99,44 @@ def feature_regions(mask: np.ndarray, stride: int, g_cells: float = 1.0, r_cells
 def part_scale(mask: np.ndarray, stride: int) -> float:
     """s_p = sqrt(area_px) / stride."""
     return float(np.sqrt(_as_bool(mask).sum()) / stride)
+
+
+# ----------------------------------------------------------------------------- PLAN_v3 §4.2 targets (TASK-108)
+def inward_band(mask: np.ndarray, shift_px: float, width_px: float = 2.0, phi: np.ndarray | None = None) -> np.ndarray:
+    """I_d = {-d - w/2 <= phi <= -d + w/2} ∩ M  (pixels; phi < 0 inside, never 0).
+
+    d = 0, w = 2 keeps only the innermost ring (phi = -1); the part-boundary arm's target is |phi| <= 1, i.e. the
+    same ring plus the outermost outside ring. Thin parts can give an empty band for large d.
+    """
+    phi = signed_distance(mask) if phi is None else phi
+    return (phi >= -shift_px - width_px / 2.0) & (phi <= -shift_px + width_px / 2.0) & (phi < 0)
+
+
+def misplaced_contour(contour: np.ndarray, shift_px: int, key: str) -> np.ndarray:
+    """Translate a contour target by shift_px along one of 4 axis directions (no wrap-around).
+
+    The direction keeps the most target pixels inside the image; ties are broken by a hash of ``key`` (image id +
+    part), so the choice is deterministic and identical across seeds and epochs.
+    """
+    import hashlib
+
+    c = np.asarray(contour, bool)
+    h, w = c.shape
+    order = int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "little")
+    dirs = [(shift_px, 0), (-shift_px, 0), (0, shift_px), (0, -shift_px)]
+    dirs = dirs[order % 4:] + dirs[:order % 4]
+    best, best_n = None, -1
+    for dy, dx in dirs:
+        out = np.zeros_like(c)
+        ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
+        xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
+        out[yd, xd] = c[ys, xs]
+        if out.sum() > best_n:
+            best, best_n = out, int(out.sum())
+    return best
+
+
+def eroded_mask(mask: np.ndarray, erode_px: float, phi: np.ndarray | None = None) -> np.ndarray:
+    """Filled mask eroded by erode_px: {phi <= -erode_px} (erode_px = 0 returns the mask)."""
+    phi = signed_distance(mask) if phi is None else phi
+    return phi <= -erode_px if erode_px > 0 else phi < 0

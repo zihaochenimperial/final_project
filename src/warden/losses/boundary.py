@@ -54,7 +54,7 @@ class HEDContour(nn.Module):
             for p in range(P):
                 if not present[b, p]:
                     continue
-                if self.target in ("part_contour", "perturbed_contour"):
+                if self.target in ("part_contour", "perturbed_contour", "inward_band", "misplaced_contour"):
                     tgt[b, p] = contour[b, p]
                 elif self.target == "pidinet_edge":
                     k = int(contour[b, p].sum())
@@ -80,7 +80,7 @@ class HEDContour(nn.Module):
                     tgt[b, p] = contour[b, others[torch.randint(len(others), (1,)).item()]]
                 else:
                     raise ValueError(self.target)
-                valid[b, p] = True
+                valid[b, p] = bool(tgt[b, p].any())   # empty target (e.g. thin part, large inward shift) -> no term
         return tgt, valid
 
     def forward(self, out, batch):

@@ -57,7 +57,8 @@ def make_loaders(cfg, splits, parts, groups):
                   r_cells=cfg["arm"].get("annulus", {}).get("r_cells", 1),
                   edge_dir=d.get("edge_dir") if cfg["arm"].get("boundary", {}).get("target") == "pidinet_edge" else None,
                   perturb_px=cfg["arm"].get("boundary", {}).get("hausdorff_px", 0)
-                  if cfg["arm"].get("boundary", {}).get("target") == "perturbed_contour" else 0)
+                  if cfg["arm"].get("boundary", {}).get("target") == "perturbed_contour" else 0,
+                  **_plan_v3_targets(cfg["arm"]))
     tr = RivalParts(ids=splits["train"], train=True, crop_scale=tuple(cfg["train"]["aug"]["random_resized_crop"]), **common)
     va = RivalParts(ids=splits["val"], train=False, **common)
     if d.get("limit_train"):
@@ -73,6 +74,22 @@ def make_loaders(cfg, splits, parts, groups):
     return (DataLoader(tr, batch_size=cfg["train"]["batch_size"], shuffle=True, drop_last=True,
                        generator=torch.Generator(), **kw),
             DataLoader(va, batch_size=cfg["train"]["batch_size"], shuffle=False, **kw))
+
+
+def _plan_v3_targets(arm: dict) -> dict:
+    """Dataset options for the PLAN_v3 arms (inward band, misplaced contour, eroded region, pixel annulus)."""
+    b = arm.get("boundary") or {}
+    kw = {}
+    if b.get("target") == "inward_band":
+        kw.update(band_shift_px=float(b["shift_px"]), band_width_px=float(b.get("width_px", 2.0)))
+    if b.get("target") == "misplaced_contour":
+        kw.update(misplace_px=int(b["misplace_px"]))
+    if arm.get("region_erode_px"):
+        kw.update(erode_px=float(arm["region_erode_px"]))
+    for k in ("annulus_neg", "leakage_energy"):
+        if (arm.get(k) or {}).get("enabled"):
+            kw.update(ring_px=(float(arm[k]["g_px"]), float(arm[k]["w_px"])))
+    return kw
 
 
 def epoch_seed(seed: int, epoch: int) -> int:

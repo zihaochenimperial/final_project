@@ -1,0 +1,8 @@
+# misplaced contour: arm b's |phi| <= 1 contour translated by 16 px (one feature cell), same pixel count where the
+# image allows; direction per (image, part) fixed by a hash (regions.misplaced_contour)
+name: c_prime
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: misplaced_contour, misplace_px: 16, width_px: 2}

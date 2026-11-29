@@ -1,0 +1,8 @@
+# ablation: inward band + negative BCE on the pixel annulus O = {16 < phi <= 32} (the eval-v1 SL annulus)
+name: ibs_neg
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: inward_band, shift_px: 4, width_px: 2}
+annulus_neg: {enabled: true, g_px: 16, w_px: 16}

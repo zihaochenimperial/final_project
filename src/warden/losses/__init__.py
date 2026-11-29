@@ -5,6 +5,7 @@ build_losses(arm) -> dict name -> loss module; each module is called as loss(out
 """
 from .boundary import HEDContour  # noqa: F401
 from .controls import AnnulusOnly, KervadecSDF, PPCPort  # noqa: F401
+from .ibs import AnnulusNegBCE, LeakageEnergy  # noqa: F401
 from .region import DiceRegion, PresenceBCE  # noqa: F401
 from .warden import CFAR, Flux, SNR  # noqa: F401
 
@@ -32,6 +33,10 @@ def build_losses(arm: dict, n_parts: int) -> dict:
         L["annulus_only"] = AnnulusOnly()
     if arm.get("sdf"):
         L["sdf"] = KervadecSDF()
+    if (arm.get("annulus_neg") or {}).get("enabled"):
+        L["annulus_neg"] = AnnulusNegBCE()
+    if (arm.get("leakage_energy") or {}).get("enabled"):
+        L["leakage_energy"] = LeakageEnergy()
     if arm.get("ppc"):
         p = arm["ppc"]
         L["ppc"] = PPCPort(delta_cells=p.get("delta_cells", 2), temperature=p.get("temperature", 0.1))

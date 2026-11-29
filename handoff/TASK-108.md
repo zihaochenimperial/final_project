@@ -6,4 +6,4 @@
 - 验收标准：`pytest tests/test_ibs_targets.py` 通过；fairness-check PASS；`docs/audit/IBS_TARGETS.md` 写明 d 网格在 stride 16 下是否可区分及推荐网格
 - 范围外：不训练；不改已有臂的行为；不训练新模型；不读测试集
 - 产出位置：`conf/arm/{ibs_shift,ibs_neg,ibs_le,ibs_full,erode,c_prime}.yaml`，`src/warden/data/`、`src/warden/losses/` 新增代码，`tests/test_ibs_targets.py`，`docs/audit/IBS_TARGETS.md`
-- 状态：⬜
+- 状态：✅ 2026-11-29（代码与测试完成；原网格 0→2 塌缩；推荐 {0,4,8,16} 或带截断的 {0,4,8}；见 docs/audit/IBS_TARGETS.md）

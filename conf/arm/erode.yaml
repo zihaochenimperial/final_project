@@ -1,0 +1,7 @@
+# PSENet-style control: no boundary term; the region Dice target is the mask eroded by region_erode_px
+name: erode
+concept_layer: true
+readout: concept
+region: true
+presence: true
+region_erode_px: 4
