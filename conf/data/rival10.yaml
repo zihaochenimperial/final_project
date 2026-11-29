@@ -4,5 +4,12 @@ manifest: data/MANIFEST_rival10_v1.sha256
 image_size: 224
 num_classes: 10
 # 11 local-mask attributes; final inclusion list is frozen in PREREG after the Phase 0 audit
-candidate_parts: [TODO_from_audit]
+# Proposed by the Phase 0 audit (docs/data_audit.md): the 9 parts passing G0. PENDING human G0 sign-off + PREREG.
+parts: [long-snout, wings, wheels, text, horns, ears, colored-eyes, tail, mane]
+single_listed_parts: [floppy-ears, beak]      # reported separately (alpha = 0.1 / part level), not in main averages
+same_class_groups: results/audit/g0_verdict.json
+edge_dir: ${oc.env:WARDEN_EDGE_DIR,cache/pidinet}
+num_workers: 4
+limit_train: null
+limit_val: null
 whole_object_attributes: [metallic, hairy, wet, tall, long, rectangular, patterned]

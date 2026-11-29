@@ -1,0 +1,255 @@
+"""Training / validation engine shared by scripts/train.py and scripts/search.py (TASK-006).
+
+Contract: every run writes results/runs/<run_id>.json with the fields fairness_check.py compares,
+and never touches the test split (TestSetGuard in the dataset).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, Subset
+
+from .data.dataset import RivalParts, load_same_class_groups
+from .data.regions import annulus
+from .data.splits import load_splits, split_hash
+from .eval import EVAL_VERSION
+from .eval import metrics as M
+from .losses import build_losses
+from .models import build_model
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _git_sha():
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+def config_hash(cfg: dict) -> str:
+    return hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def seed_all(s):
+    random.seed(s); np.random.seed(s); torch.manual_seed(s)
+
+
+def make_loaders(cfg, splits, parts, groups):
+    d = cfg["data"]
+    common = dict(root=d["root"], splits=splits, parts=parts, same_class_groups=groups,
+                  stride=cfg["model"].get("output_stride", 16),
+                  g_cells=cfg["arm"].get("annulus", {}).get("g_cells", 1),
+                  r_cells=cfg["arm"].get("annulus", {}).get("r_cells", 1),
+                  edge_dir=d.get("edge_dir") if cfg["arm"].get("boundary", {}).get("target") == "pidinet_edge" else None,
+                  perturb_px=cfg["arm"].get("boundary", {}).get("hausdorff_px", 0)
+                  if cfg["arm"].get("boundary", {}).get("target") == "perturbed_contour" else 0)
+    tr = RivalParts(ids=splits["train"], train=True, crop_scale=tuple(cfg["train"]["aug"]["random_resized_crop"]), **common)
+    va = RivalParts(ids=splits["val"], train=False, **common)
+    if d.get("limit_train"):
+        tr = Subset(tr, range(min(d["limit_train"], len(tr))))
+    if d.get("limit_val"):
+        va = Subset(va, range(min(d["limit_val"], len(va))))
+    nw = d.get("num_workers", 4)
+    kw = dict(num_workers=nw, persistent_workers=nw > 0, collate_fn=_collate)
+    return (DataLoader(tr, batch_size=cfg["train"]["batch_size"], shuffle=True, drop_last=True, **kw),
+            DataLoader(va, batch_size=cfg["train"]["batch_size"], shuffle=False, **kw))
+
+
+def _collate(items):
+    out = {}
+    for k in items[0]:
+        v = [it[k] for it in items]
+        out[k] = torch.stack(v) if torch.is_tensor(v[0]) else (torch.tensor(v) if k == "label" else v)
+    return out
+
+
+def _to(batch, dev):
+    return {k: (v.to(dev, non_blocking=True) if torch.is_tensor(v) else v) for k, v in batch.items()}
+
+
+def _flat_grad(loss, params):
+    g = torch.autograd.grad(loss, params, retain_graph=True, allow_unused=True)
+    return torch.sqrt(sum((x.float() ** 2).sum() for x in g if x is not None))
+
+
+def calibrate_aux(model, losses, batch, target_ratio, shared_scale):
+    """lambda_k = shared_scale * target_ratio * ||grad CE|| / ||grad L_k|| at step 0 (fairness rule)."""
+    params = [p for p in model.parameters() if p.requires_grad]
+    out = model(batch["image"])
+    g_ce = _flat_grad(F.cross_entropy(out["logits"], batch["label"]), params)
+    lam, ratio = {}, {}
+    for name, L in losses.items():
+        lk = L(out, batch)
+        gk = _flat_grad(lk, params) if lk.requires_grad else torch.tensor(0.0)
+        lam[name] = float(shared_scale * target_ratio * g_ce / gk) if gk > 0 else 0.0
+        ratio[name] = float(lam[name] * gk / g_ce) if g_ce > 0 else float("nan")
+    model.zero_grad(set_to_none=True)
+    return lam, ratio
+
+
+# ------------------------------------------------------------------ evaluation on val (never test)
+def _gradcam(model, x, cls):
+    feats = {}
+    h = model.backbone.register_forward_hook(lambda m, i, o: feats.__setitem__("f", o[-1]))
+    with torch.enable_grad():
+        x = x.clone().requires_grad_(True)
+        out = model(x)
+        f = feats["f"]
+        sel = out["logits"].gather(1, cls[:, None]).sum()
+        g = torch.autograd.grad(sel, f)[0]
+    h.remove()
+    w = g.mean((2, 3), keepdim=True)
+    return F.relu((w * f).sum(1)).detach()                          # (B, H, W)
+
+
+@torch.no_grad()
+def evaluate(model, loader, parts, dev, protocol):
+    model.eval()
+    g_px, r_px = protocol["annulus"]["g_px"], protocol["annulus"]["r_px"]
+    correct = n = 0
+    scores, labels, same = [], [], []
+    sl = {p: [] for p in parts}
+    for batch in loader:
+        batch = _to(batch, dev)
+        if model.concept is None:
+            cam = _gradcam(model, batch["image"], batch["label"])
+            Zbar = cam[:, None].expand(-1, len(parts), -1, -1)
+            logits = model(batch["image"])["logits"]
+            pres = None
+        else:
+            out = model(batch["image"])
+            Zbar, logits, pres = out["Zbar"], out["logits"], out["presence"]
+        correct += (logits.argmax(1) == batch["label"]).sum().item(); n += len(batch["label"])
+        if pres is not None:
+            scores.append(pres.cpu()); labels.append(batch["present"].cpu()); same.append(batch["same_class"].cpu())
+        Zc, mk, pr = Zbar.cpu().numpy(), batch["mask224"].cpu().numpy(), batch["present"].cpu().numpy()
+        for b in range(Zc.shape[0]):
+            for pi, p in enumerate(parts):
+                if pr[b, pi] and mk[b, pi].any() and not mk[b, pi].all():
+                    A = M.readout(Zc[b, pi], mk.shape[-2:])
+                    v = M.surround_leakage(A, mk[b, pi], annulus(mk[b, pi], g_px, r_px))
+                    if v == v:
+                        sl[p].append(v)
+    res = {"top1": correct / max(n, 1),
+           "sl": float(np.nanmean([np.mean(v) for v in sl.values() if v])) if any(sl.values()) else float("nan"),
+           "sl_per_part": {p: float(np.mean(v)) if v else float("nan") for p, v in sl.items()}}
+    if scores:
+        s, y, sc = torch.cat(scores).numpy(), torch.cat(labels).numpy(), torch.cat(same).numpy()
+        ap = {p: M.average_precision(s[:, i], y[:, i]) for i, p in enumerate(parts)}
+        res["ap_per_part"] = ap
+        res["ap"] = float(np.nanmean(list(ap.values())))
+        fpr = {}
+        for i, p in enumerate(parts):          # val-only selection proxy (threshold and FPR both on val)
+            pos, neg = s[y[:, i] > 0, i], s[(y[:, i] == 0) & (sc[:, i] > 0), i]
+            fpr[p] = M.fpr_at_tpr(pos, neg) if len(pos) and len(neg) else float("nan")
+        res["fpr95_val"] = float(np.nanmean(list(fpr.values())))
+        res["fpr95_per_part"] = fpr
+    model.train()
+    return res
+
+
+# ------------------------------------------------------------------ main loop
+def run(cfg: dict) -> dict:
+    t0 = time.time()
+    seed_all(cfg["seed"])
+    dev = torch.device("cuda" if torch.cuda.is_available() and cfg.get("device", "auto") != "cpu" else "cpu")
+    splits = load_splits(str(ROOT / cfg["split_file"]))
+    s_hash = split_hash(splits)
+    if cfg.get("expect_split_hash") and cfg["expect_split_hash"] != s_hash:
+        raise RuntimeError("split hash mismatch")
+    parts = list(cfg["data"]["parts"])
+    groups = load_same_class_groups(ROOT / cfg["data"]["same_class_groups"])
+    train_loader, val_loader = make_loaders(cfg, splits, parts, groups)
+    arm = cfg["arm"]
+    model = build_model(cfg["model"], arm, len(parts), cfg["concept"]).to(dev)
+    losses = {k: v.to(dev) for k, v in build_losses(arm, len(parts)).items()}
+    tr = cfg["train"]
+    opt = torch.optim.SGD(model.param_groups(tr["lr_backbone"], tr["lr_head"]), momentum=tr["momentum"],
+                          weight_decay=tr["weight_decay"])
+    steps = tr["epochs"] * len(train_loader)
+    if tr.get("max_steps"):
+        steps = min(steps, tr["max_steps"])
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, steps) / steps)))
+    use_amp = tr.get("amp", True) and dev.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    run_id = cfg.get("run_id") or f"{arm['name']}_{cfg['model']['name']}_s{cfg['seed']}_{config_hash(cfg)}"
+    wb = _wandb(cfg, run_id)
+
+    lam, ratio, step, hist = {}, {}, 0, []
+    pos_pixels = 0
+    model.train()
+    done = False
+    while not done:
+        for batch in train_loader:
+            batch = _to(batch, dev)
+            if step == 0 and losses:
+                lam, ratio = calibrate_aux(model, losses, batch, cfg["aux_grad_calibration"]["target_ratio"],
+                                           cfg["aux_grad_calibration"].get("shared_scale", 1.0))
+            with torch.autocast(dev.type, enabled=use_amp):
+                out = model(batch["image"])
+                l_ce = F.cross_entropy(out["logits"], batch["label"])
+                parts_l = {k: L(out, batch) for k, L in losses.items()}
+                loss = l_ce + sum(lam.get(k, 0.0) * v for k, v in parts_l.items())
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt); scaler.update(); sched.step()
+            if "boundary" in losses:
+                pos_pixels += losses["boundary"].last_pos_pixels
+            if step % cfg.get("log_every", 50) == 0:
+                rec = {"step": step, "loss": float(loss), "ce": float(l_ce), **{k: float(v) for k, v in parts_l.items()}}
+                hist.append(rec)
+                if wb:
+                    wb.log(rec, step=step)
+                print(json.dumps(rec))
+            step += 1
+            if step >= steps:
+                done = True
+                break
+
+    protocol = _load_yaml(ROOT / cfg["eval_protocol"])
+    val = evaluate(model, val_loader, parts, dev, protocol)
+    summary = {
+        "run_id": run_id, "arm": arm["name"], "backbone": cfg["model"]["name"], "seed": cfg["seed"],
+        "seed_list": cfg.get("seed_list", [cfg["seed"]]), "split_hash": s_hash, "eval_version": EVAL_VERSION,
+        "git_sha": _git_sha(), "config_hash": config_hash(cfg),
+        "n_params": sum(p.numel() for p in model.parameters()), "train_steps": step,
+        "epochs": tr["epochs"], "batch_size": tr["batch_size"], "n_search_trials": cfg.get("n_search_trials", 0),
+        "lambdas": lam, "aux_grad_ratio": float(np.mean(list(ratio.values()))) if ratio else None,
+        "aux_grad_ratio_per_term": ratio, "boundary_pos_pixels": pos_pixels or None,
+        "parts": parts, "val": val, "device": dev.type, "wall_seconds": time.time() - t0,
+        "wandb_id": getattr(wb, "id", None), "history": hist,
+    }
+    out_dir = ROOT / cfg.get("results_dir", "results/runs")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{run_id}.json").write_text(json.dumps(summary, indent=1, default=float))
+    if cfg.get("save_checkpoint", True):
+        ck = ROOT / "checkpoints"; ck.mkdir(exist_ok=True)
+        torch.save({"model": model.state_dict(), "cfg": cfg}, ck / f"{run_id}.pt")
+    if wb:
+        wb.summary.update({"val/" + k: v for k, v in val.items() if isinstance(v, float)}); wb.finish()
+    return summary
+
+
+def _load_yaml(p):
+    import yaml
+    return yaml.safe_load(Path(p).read_text())
+
+
+def _wandb(cfg, run_id):
+    w = cfg.get("wandb", {})
+    if w.get("mode", "disabled") == "disabled":
+        return None
+    import wandb
+    return wandb.init(project=w.get("project", "warden"), entity=w.get("entity"), group=cfg["arm"]["name"],
+                      name=run_id, mode=w["mode"], config=cfg,
+                      tags=[f"phase{cfg.get('phase', 0)}", cfg["model"]["name"], f"seed{cfg['seed']}"])

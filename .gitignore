@@ -19,3 +19,5 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 results/audit/part_instances.csv
+results/smoke/
+results/search/trials/

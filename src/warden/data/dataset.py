@@ -1,0 +1,131 @@
+"""Torch dataset for concept-filter training (TASK-006).
+
+Each item gives the image, class label and, for every included part p:
+  present[p], same_class[p] (image class is a same-class group of p), q[p],
+  mask224[p]   bool part mask after the joint augmentation (pixel resolution)
+  contour[p]   HED target band (|phi| <= 1 px) at 224
+  I/O/B[p]     feature-resolution regions from snp geometry (stride 16, guard g, ring r)
+  frac[p]      cell occupancy, phi_cell[p] signed distance in cell units (for D2)
+All arms share this geometry (rules/experiments.md).
+"""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torch.utils.data import Dataset
+
+from .quality import morph_stability
+from .regions import area_downsample, contour_band, signed_distance
+from .rival10 import ALL_ATTRS, Rival10
+from .splits import TestSetGuard
+
+MEAN = np.array([0.485, 0.456, 0.406], np.float32)
+STD = np.array([0.229, 0.224, 0.225], np.float32)
+
+
+def load_same_class_groups(path) -> dict[str, list[str]]:
+    v = json.loads(Path(path).read_text())
+    return {p: d["groups"] for p, d in v["parts"].items()}
+
+
+class RivalParts(Dataset):
+    def __init__(self, root, ids, splits, parts, same_class_groups, train=True, size=224, stride=16,
+                 g_cells=1.0, r_cells=1.0, crop_scale=(0.6, 1.0), hflip=True, edge_dir=None,
+                 perturb_px: float = 0.0):
+        TestSetGuard(splits).check(ids)
+        self.ds = Rival10(root)
+        recs = {}
+        for split in ("train",):
+            for r in self.ds.records(split):
+                recs[r.id] = r
+        self.recs = [recs[i] for i in ids]
+        self.parts = list(parts)
+        self.groups = same_class_groups
+        self.train, self.size, self.stride = train, size, stride
+        self.g, self.r = g_cells, r_cells
+        self.crop_scale, self.hflip = crop_scale, hflip
+        self.edge_dir = Path(edge_dir) if edge_dir else None
+        self.perturb_px = perturb_px     # C4: contour of M dilated/eroded by perturb_px (Hausdorff = perturb_px)
+
+    def __len__(self):
+        return len(self.recs)
+
+    def _aug_params(self, rng):
+        if not self.train:
+            return None
+        s = self.size
+        for _ in range(10):
+            area = s * s * rng.uniform(*self.crop_scale)
+            ar = np.exp(rng.uniform(np.log(3 / 4), np.log(4 / 3)))
+            w, h = int(round(np.sqrt(area * ar))), int(round(np.sqrt(area / ar)))
+            if 0 < w <= s and 0 < h <= s:
+                return rng.integers(0, s - h + 1), rng.integers(0, s - w + 1), h, w, bool(rng.random() < 0.5 and self.hflip)
+        return 0, 0, s, s, bool(rng.random() < 0.5 and self.hflip)
+
+    def _apply(self, im: Image.Image, prm, resample):
+        if prm is None:
+            return im.resize((self.size, self.size), resample)
+        i, j, h, w, flip = prm
+        im = im.crop((j, i, j + w, i + h)).resize((self.size, self.size), resample)
+        return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+
+    def __getitem__(self, k):
+        rec = self.recs[k]
+        rng = np.random.default_rng(random.getrandbits(32)) if self.train else None
+        prm = self._aug_params(rng) if self.train else None
+        img = np.asarray(self._apply(self.ds.image(rec), prm, Image.BILINEAR), np.float32) / 255.0
+        img = torch.from_numpy(((img - MEAN) / STD).transpose(2, 0, 1).copy())
+        labels = self.ds.attr_labels(rec)
+        masks = self.ds.part_masks(rec, self.parts)
+        P, S, F = len(self.parts), self.size, self.size // self.stride
+        out = {k_: np.zeros((P, F, F), np.float32) for k_ in ("I", "O", "B", "frac", "phi_cell")}
+        mask224 = np.zeros((P, S, S), bool)
+        contour = np.zeros((P, S, S), bool)
+        present = np.zeros(P, np.float32)
+        q = np.ones(P, np.float32)
+        same = np.array([rec.cls in self.groups.get(p, []) for p in self.parts], np.float32)
+        edge = None
+        if self.edge_dir is not None:                       # soft PiDiNet edge map, uint8 0..255
+            e = np.load(self.edge_dir / f"{rec.id}.npy")
+            edge = np.asarray(self._apply(Image.fromarray(e), prm, Image.BILINEAR), np.float32) / 255.0
+        om = self.ds.object_mask(rec)
+        objmask = np.zeros((S, S), bool) if om is None else \
+            np.asarray(self._apply(Image.fromarray(om.astype(np.uint8) * 255), prm, Image.NEAREST)) > 127
+        for pi, p in enumerate(self.parts):
+            present[pi] = labels[ALL_ATTRS.index(p)]
+            m = masks.get(p)
+            if m is None:
+                continue
+            m = np.asarray(self._apply(Image.fromarray(m.astype(np.uint8) * 255), prm, Image.NEAREST)) > 127
+            if not m.any() or m.all():
+                continue
+            mask224[pi] = m
+            phi = signed_distance(m)
+            if self.perturb_px > 0:
+                sign = 1 if (rng is None or rng.random() < 0.5) else -1
+                mp = phi <= sign * self.perturb_px
+                if mp.any() and not mp.all():
+                    contour[pi] = contour_band(mp, 2.0)
+            else:
+                contour[pi] = contour_band(m, 2.0, phi)
+            phic = area_downsample(phi, self.stride) / self.stride
+            out["phi_cell"][pi] = phic
+            out["frac"][pi] = area_downsample(m, self.stride)
+            out["I"][pi] = phic <= 0
+            out["O"][pi] = (phic > self.g) & (phic <= self.g + self.r)
+            out["B"][pi] = (phic > -self.r) & (phic <= 0)
+            q[pi] = morph_stability(m)
+        item = {"image": img, "label": rec.label, "present": torch.from_numpy(present),
+                "same_class": torch.from_numpy(same), "q": torch.from_numpy(q),
+                "mask224": torch.from_numpy(mask224), "contour": torch.from_numpy(contour),
+                "objmask": torch.from_numpy(objmask),
+                "id": rec.id}
+        item.update({k_: torch.from_numpy(v) for k_, v in out.items()})
+        if edge is not None:
+            item["edge"] = torch.from_numpy(edge)
+        return item

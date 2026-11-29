@@ -25,11 +25,22 @@ train:
   weight_decay: 1.0e-4
   schedule: cosine
   amp: true
+  max_steps: null        # cap for smoke tests only
   aug: {random_resized_crop: [0.6, 1.0], hflip: true}   # applied jointly to masks
 
 aux_grad_calibration:
   target_ratio: 0.30     # step-0 ||grad aux|| = 0.30 * ||grad CE||, then only a shared scale is searched
+  shared_scale: 1.0      # the only loss-weight knob Optuna may tune (conf/search.yaml)
+
+verify_data: full        # full = MANIFEST + split hash (GPU server); split_only = split hash only (smoke)
+expect_split_hash: db8e02781343b5b4a1403f0f4dc012654d6f1af1f9bd799b0b814728d4a201a8
+device: auto
+log_every: 50
+results_dir: results/runs
+save_checkpoint: true
+phase: 1
 
 wandb:
   project: warden
-  group: ${arm.name}
+  entity: null
+  mode: disabled         # online on the GPU server (see docs/GPU_RUNBOOK.md)
