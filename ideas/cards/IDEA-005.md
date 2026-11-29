@@ -34,8 +34,15 @@
 - s_p < 2 的部件的 ΔSL
 - 同臂两种子之间的差（种子噪声的第一次估计）
 
-- 判决：待 pilot 完成
+- 规则结果（2026-11-29 16:58，analyze.py 自动生成）：**YELLOW（不确定）**，见 `results/vibe/IDEA-005/verdict.md`、`verdict.json`
+  - WARDEN − A：ΔSL +0.0074 / −0.0020（均值 +0.0027 < 0.02）；ΔAP +0.041 / +0.050；ΔFPR +0.009 / +0.003；top-1 +0.05pp
+  - B − A（描述）：ΔSL −0.077 / −0.059（泄漏变大）；ΔAP +0.075 / +0.066；ΔFPR +0.073 / +0.056；三项都超出等价界
+  - 每部件 ΔSL 与事前预测分 Spearman ρ = +0.07（p = 0.86，n = 9）
+  - 同臂两种子 SL 差：A 0.036、B 0.054、WARDEN 0.026（大于 δ_SL = 0.02）
+  - 所有臂 FPR95（val）≈ 0.78–0.86，待核查
+- 判决：待人 / red-team（按规则 YELLOW → 按原计划推进，不调整）
 
 ## 进度（运行记录，非规则改动）
 - 2026-11-29 05:58 按用户要求暂停：a_s0 ✅（31.6 min）、b_s0 ✅（36.4 min）已完成；warden_s0 停在 epoch 22/30（断点 `checkpoints/resume/PILOT5_warden_r18_s0/state.pt`）；a_s1、b_s1、warden_s1 未开始。
-- 续跑：`mkdir -p results/vibe/IDEA-005/logs && export WARDEN_DATA_ROOT=$HOME/data/rival10/RIVAL10 && bash ideas/IDEA-005/run.sh >> results/vibe/IDEA-005/logs/queue.log 2>&1`
+- 2026-11-29 15:04 续跑；warden_s0 从 epoch 22 / step 5786 接上；16:58 全部完成（QUEUE_EXIT=0）
+- 续跑命令（已用过）：`mkdir -p results/vibe/IDEA-005/logs && export WARDEN_DATA_ROOT=$HOME/data/rival10/RIVAL10 && bash ideas/IDEA-005/run.sh >> results/vibe/IDEA-005/logs/queue.log 2>&1`

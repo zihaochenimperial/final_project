@@ -3,3 +3,33 @@
 [queue] start PILOT5_b_r18_s0 04:54:44
 [queue] done PILOT5_b_r18_s0 05:31:24
 [queue] start PILOT5_warden_r18_s0 05:31:24
+[queue] resume requested 15:04:45
+[queue] PILOT5_a_r18_s0 done
+[queue] PILOT5_b_r18_s0 done
+[queue] start PILOT5_warden_r18_s0 15:04:45
+[queue] done PILOT5_warden_r18_s0 15:14:26
+[queue] start PILOT5_a_r18_s1 15:14:26
+[queue] done PILOT5_a_r18_s1 15:47:52
+[queue] start PILOT5_b_r18_s1 15:47:52
+[queue] done PILOT5_b_r18_s1 16:23:30
+[queue] start PILOT5_warden_r18_s1 16:23:30
+[queue] done PILOT5_warden_r18_s1 16:58:15
+# IDEA-005 verdict: **YELLOW**
+
+| run | top1 | SL↓ | AP↑ | FPR95↓ |
+|---|---|---|---|---|
+| a_s0 | 0.9829 | 0.1480 | 0.6624 | 0.8551 |
+| a_s1 | 0.9848 | 0.1122 | 0.6359 | 0.8589 |
+| b_s0 | 0.9839 | 0.2253 | 0.7373 | 0.7822 |
+| b_s1 | 0.9848 | 0.1709 | 0.7019 | 0.8026 |
+| warden_s0 | 0.9834 | 0.1406 | 0.7031 | 0.8465 |
+| warden_s1 | 0.9853 | 0.1143 | 0.6859 | 0.8557 |
+
+| seed | ΔSL (W−A) | ΔAP | ΔFPR | #improved | B: ΔSL | ΔAP | ΔFPR |
+|---|---|---|---|---|---|---|---|
+| 0 | +0.0074 | +0.0407 | +0.0087 | 3 | -0.0773 | +0.0748 | +0.0729 |
+| 1 | -0.0020 | +0.0500 | +0.0031 | 2 | -0.0587 | +0.0659 | +0.0563 |
+
+mean ΔSL = +0.0027 (threshold 0.02); Spearman(pred, ΔSL per part) = +0.07 (p=0.86, n=9)
+[queue] ALL DONE
+QUEUE_EXIT=0
