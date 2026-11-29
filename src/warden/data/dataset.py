@@ -40,7 +40,9 @@ class RivalParts(Dataset):
         TestSetGuard(splits).check(ids)
         self.ds = Rival10(root)
         recs = {}
-        for split in ("train",):
+        test_ids = set(splits.get("test", []))
+        # official test records are only enumerated when the guard above allowed test ids (final_eval.py)
+        for split in ("train", "test") if test_ids.intersection(ids) else ("train",):
             for r in self.ds.records(split):
                 recs[r.id] = r
         self.recs = [recs[i] for i in ids]

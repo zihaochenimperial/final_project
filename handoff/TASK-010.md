@@ -6,3 +6,8 @@
 - 验收命令：在合成 checkpoint + 合成 split 上运行 `pytest -q tests/test_final_eval.py`（不读真实 test）
 - 范围外：任何调参
 - 截止：2027-01-10
+
+## 状态（2026-11-29）
+- ✅ `src/warden/final.py`（collect / summarize）与 `scripts/final_eval.py` 已实现：FPR@95 阈值取自 val，conformal 阈值取自 calib（split、Mondrian、PAC），结果写到 `results/final/<run_id>.json`
+- ✅ `tests/test_final_eval.py` 只用合成记录（200 次重复，conformal 平均 FPR ≤ α）；智能体从未运行 final_eval.py
+- ⬜ P0 的测试集定位评估（Grad-CAM，没有 presence logit）尚未写进 final_eval，留到 G1 前补
