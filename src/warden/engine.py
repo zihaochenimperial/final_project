@@ -40,6 +40,11 @@ def config_hash(cfg: dict) -> str:
     return hashlib.sha256(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
+def _resume_hash(cfg: dict) -> str:
+    """Identity of a run for resuming: the full config minus test-only control keys."""
+    return config_hash({k: v for k, v in cfg.items() if not k.startswith("_")})
+
+
 def seed_all(s):
     random.seed(s); np.random.seed(s); torch.manual_seed(s)
 
@@ -183,13 +188,36 @@ def run(cfg: dict) -> dict:
     use_amp = tr.get("amp", True) and dev.type == "cuda"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     run_id = cfg.get("run_id") or f"{arm['name']}_{cfg['model']['name']}_s{cfg['seed']}_{config_hash(cfg)}"
-    wb = _wandb(cfg, run_id)
+    out_dir = ROOT / cfg.get("results_dir", "results/runs")
+    if cfg.get("skip_if_done", True) and (out_dir / f"{run_id}.json").exists():
+        print(f"[resume] {run_id} already finished -> skip")
+        return json.loads((out_dir / f"{run_id}.json").read_text())
 
     lam, ratio, step, hist = {}, {}, 0, []
-    pos_pixels = 0
+    pos_pixels, epoch, epoch_log, resumed, elapsed0 = 0, 0, [], [], 0.0
+    state_path = ROOT / cfg.get("resume_dir", "checkpoints/resume") / run_id / "state.pt"
+    if cfg.get("resume", True) and state_path.exists():
+        st = torch.load(state_path, map_location=dev, weights_only=False)
+        if st["resume_hash"] != _resume_hash(cfg):
+            raise RuntimeError(f"resume state {state_path} was written by a different config")
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"]); scaler.load_state_dict(st["scaler"])
+        for k, L in losses.items():
+            L.load_state_dict(st["losses"][k])
+        lam, ratio, step, hist = st["lam"], st["ratio"], st["step"], st["hist"]
+        pos_pixels, epoch, epoch_log, elapsed0 = st["pos_pixels"], st["epoch"], st["epoch_log"], st["elapsed"]
+        resumed = st["resumed"] + [step]
+        _set_rng(st["rng"])
+        print(f"[resume] {run_id}: continuing at epoch {epoch}, step {step}")
+    wb = _wandb(cfg, run_id)
+    tb = _tensorboard(cfg, run_id, purge_step=step if resumed else None)
+
     model.train()
-    done = False
+    done = step >= steps
     while not done:
+        t_ep = time.time()
+        if dev.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(dev)
         for batch in train_loader:
             batch = _to(batch, dev)
             if step == 0 and losses:
@@ -210,11 +238,39 @@ def run(cfg: dict) -> dict:
                 hist.append(rec)
                 if wb:
                     wb.log(rec, step=step)
+                if tb:
+                    for k, v in rec.items():
+                        if k != "step":
+                            tb.add_scalar(f"train/{k}", v, step)
+                    tb.add_scalar("train/lr_head", opt.param_groups[-1]["lr"], step)
                 print(json.dumps(rec))
             step += 1
             if step >= steps:
                 done = True
                 break
+        if done:
+            break
+        # ---- end of a full epoch: log, then save resume state atomically (loses at most one epoch)
+        epoch += 1
+        rec = {"epoch": epoch, "step": step, "seconds": time.time() - t_ep,
+               "peak_mem_gb": torch.cuda.max_memory_allocated(dev) / 2**30 if dev.type == "cuda" else None}
+        epoch_log.append(rec)
+        print(json.dumps(rec))
+        if tb:
+            tb.add_scalar("time/epoch_seconds", rec["seconds"], step)
+            if rec["peak_mem_gb"] is not None:
+                tb.add_scalar("gpu/peak_mem_gb", rec["peak_mem_gb"], step)
+            tb.flush()
+        if cfg.get("resume", True):
+            _save_state(state_path, {
+                "resume_hash": _resume_hash(cfg), "model": model.state_dict(), "opt": opt.state_dict(),
+                "sched": sched.state_dict(), "scaler": scaler.state_dict(),
+                "losses": {k: L.state_dict() for k, L in losses.items()},
+                "lam": lam, "ratio": ratio, "step": step, "hist": hist, "pos_pixels": pos_pixels,
+                "epoch": epoch, "epoch_log": epoch_log, "resumed": resumed,
+                "elapsed": elapsed0 + time.time() - t0, "rng": _get_rng()})
+        if cfg.get("_stop_after_epochs") and epoch >= cfg["_stop_after_epochs"]:   # test hook: simulate a crash
+            return {"interrupted": True, "epoch": epoch, "step": step}
 
     protocol = _load_yaml(ROOT / cfg["eval_protocol"])
     val = evaluate(model, val_loader, parts, dev, protocol)
@@ -226,18 +282,54 @@ def run(cfg: dict) -> dict:
         "epochs": tr["epochs"], "batch_size": tr["batch_size"], "n_search_trials": cfg.get("n_search_trials", 0),
         "lambdas": lam, "aux_grad_ratio": float(np.mean(list(ratio.values()))) if ratio else None,
         "aux_grad_ratio_per_term": ratio, "boundary_pos_pixels": pos_pixels or None,
-        "parts": parts, "val": val, "device": dev.type, "wall_seconds": time.time() - t0,
+        "parts": parts, "val": val, "device": dev.type, "wall_seconds": elapsed0 + time.time() - t0,
         "wandb_id": getattr(wb, "id", None), "history": hist,
+        "epoch_log": epoch_log, "resumed_at_steps": resumed,
+        "torch": torch.__version__, "cuda": torch.version.cuda,
     }
-    out_dir = ROOT / cfg.get("results_dir", "results/runs")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{run_id}.json").write_text(json.dumps(summary, indent=1, default=float))
+    if tb:
+        for k in ("top1", "sl", "ap", "fpr95_val"):
+            if isinstance(val.get(k), float):
+                tb.add_scalar(f"val/{k}", val[k], step)
+        for p, v in (val.get("sl_per_part") or {}).items():
+            if v == v:
+                tb.add_scalar(f"val_sl_per_part/{p}", v, step)
+        tb.close()
+    if state_path.exists():
+        state_path.unlink()          # finished: the summary JSON now marks the run as done
     if cfg.get("save_checkpoint", True):
         ck = ROOT / "checkpoints"; ck.mkdir(exist_ok=True)
         torch.save({"model": model.state_dict(), "cfg": cfg}, ck / f"{run_id}.pt")
     if wb:
         wb.summary.update({"val/" + k: v for k, v in val.items() if isinstance(v, float)}); wb.finish()
     return summary
+
+
+def _get_rng():
+    return {"py": random.getstate(), "np": np.random.get_state(), "torch": torch.get_rng_state(),
+            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None}
+
+
+def _set_rng(r):
+    random.setstate(r["py"]); np.random.set_state(r["np"]); torch.set_rng_state(r["torch"].cpu())
+    if r.get("cuda") is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all([x.cpu() for x in r["cuda"]])
+
+
+def _save_state(path, state):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    torch.save(state, tmp)
+    tmp.replace(path)                # atomic: a crash mid-save never corrupts the last good state
+
+
+def _tensorboard(cfg, run_id, purge_step=None):
+    if not cfg.get("tensorboard", True):
+        return None
+    from torch.utils.tensorboard import SummaryWriter
+    return SummaryWriter(log_dir=str(ROOT / cfg.get("tb_dir", "tb") / run_id), purge_step=purge_step)
 
 
 def _load_yaml(p):

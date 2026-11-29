@@ -38,6 +38,11 @@ device: auto
 log_every: 50
 results_dir: results/runs
 save_checkpoint: true
+resume: true             # save full state every epoch to resume_dir/<run_id>/state.pt and continue from it on restart
+resume_dir: checkpoints/resume
+skip_if_done: true       # a run whose results_dir/<run_id>.json exists is not re-run
+tensorboard: true        # tb_dir/<run_id>; view with scripts/tb.sh
+tb_dir: tb
 phase: 1
 
 wandb:

@@ -40,6 +40,13 @@ export WARDEN_DATA_ROOT=/data/rival10/RIVAL10 && bash scripts/gpu_bootstrap.sh
 - 默认 4 个 worker 时 GPU 利用率约 19%：瓶颈在 CPU 数据管线（mask/SDF/环带实时计算），不在显卡。
 - worker 数只测了 A 臂；B（边界环带）、C（边缘图读取）、P0（无辅助损失）的每步耗时以各自首个 run 为准。
 
+## 1c. 断点恢复与 TensorBoard（默认开启）
+- **断点恢复**：每个 epoch 结束时把完整状态（模型、优化器、调度、AMP scaler、CFAR 队列 / SNR EMA、随机数状态）原子写入 `checkpoints/resume/<run_id>/state.pt`。进程被杀、睡眠、断电后，**原样重跑同一条命令**即从最后一个完整 epoch 继续，最多损失 1 个 epoch；跑完后状态文件自动删除。
+- 已完成的 run（`results_dir/<run_id>.json` 存在）重跑时直接跳过，所以整批命令可以无脑重跑。
+- 搜索：Optuna study 存在 `checkpoints/search/<arm>_<backbone>.db`，重跑 `search.py` 只补齐缺的 trial；被杀时正在跑的 trial 用同一组参数重试，其内部 run 也从 epoch 断点继续。
+- 局限：CPU + `num_workers=0` 时续跑与不中断逐位一致（`tests/test_resume.py`）；GPU 多 worker 时续跑后数据增强的随机流不同（统计上等价，不逐位一致），run JSON 的 `resumed_at_steps` 会记录续跑点。
+- **TensorBoard**：每个 run 写 `tb/<run_id>`（训练损失、学习率、每 epoch 耗时与峰值显存、最终 val 指标）。`bash scripts/tb.sh` 启动服务（端口 6006）并在 Windows 浏览器里打开 http://localhost:6006。
+
 ## 2. 每次跑实验的固定格式
 ```bash
 .venv/bin/python scripts/train.py arm=<arm> model=<r18|r50> seed=<s> phase=<n> wandb.mode=online data.edge_dir=cache/pidinet/table5_80860ac267

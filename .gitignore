@@ -2,6 +2,7 @@
 data/raw/
 cache/
 checkpoints/
+tb/
 wandb/
 outputs/
 multirun/

@@ -14,4 +14,5 @@
 - 🔧 修复：`CFAR._push` 在 CUDA AMP 下 fp16→fp32 dtype 不一致（只影响 warden 臂，CPU 冒烟测不出）
 - ✅ 试跑 A/R18/1 epoch：每 epoch 约 106 s（4 个 worker），峰值显存 4.3 GB；见 `docs/GPU_RUNBOOK.md` §1b
 - ✅ num_workers = 16（ADR-015）
+- ✅ 断点恢复（训练每 epoch、搜索 sqlite）+ TensorBoard，默认开启（GPU_RUNBOOK §1c）
 - ⏸ 待人决定：search.py 的 `--a_top1` 约束顺序；然后开跑
