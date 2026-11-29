@@ -161,6 +161,15 @@
 - 待定：每个 stride 用哪个 d（按 H-linear 或 P-geometry 规则）。
 - 签字：________
 
+## ADR-024 · 2026-11-29 · Screening 开跑决定：存在头修正、F1 降级、位移网格 0/4/6、F3
+- 状态：**由聊天端 Claude 决定（用户 2026-11-29 称已授权其主导研究决策），用户本人尚未签字**。Screening 训练按该决定于 2026-11-29 开始；本 ADR 与 ADR-016…023 一样等用户本人签字。若与 ADR-021 草稿不同，以本条为准。
+- 存在头：存在 logit = exp(t_p)·LSE_p(Z̄) + b_p，每部件一个温度和一个偏置（+18 参数，所有带概念层的臂相同），b_p 初始化为 train 中该部件出现率的对数几率，t_p 初始为 0；概念图不变；仍参与第 0 步校准（`src/warden/models/concept.py`，测试 `tests/test_presence_head.py`）。要求：val 存在 BCE < 0.49，否则停止。pilot 的全部数字标注为"存在头修正前"。B 的"内部当负样本"可能在补偿坏掉的存在头——修正后 B 相对 A 的 AP 提升是否还在，是 Screening 的第一个读数。
+- F1 不再作为门槛；用基线实测径向响应曲线算一版，只用来给位移排序，标为探索性。论文的预测主张收窄为"边缘位置偏移可事先算出"；外溢量当作实测结果。
+- 位移网格 0/4/6 px；8 px 不进 Screening。IBS(0) 与 B 不等价（TASK-101：它是 B 的内侧一半），因此执行端把它保留在矩阵中（ibs_d0）。
+- F3（识别收益来源分解）现在用 pilot 模型做，标"存在头修正前、探索性"；Screening 后在新模型上重做。
+- 矩阵：a、a_budget、b、b_ignore_interior、c、c_prime、ibs_d0、ibs_d4、ibs_d6、ibs_ignore_interior（d = 6）；seed 0 上 s ∈ {0.5, 1, 2} 搜索，选择标准见 ADR-020；seeds 1、2 在选中档位。停止条件：存在 BCE ≥ 0.49、任何 run 失败 / NaN / 发散、本队列 GPU 累计 > 45 h。脚本 `scripts/screening_queue.py`。
+- 签字：________
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

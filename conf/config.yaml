@@ -14,6 +14,8 @@ concept:
   filters_per_part: 4    # m
   lse_r: 5.0
   init: random           # random | mf | fisher  (ablation)
+  presence_head: affine  # ADR-024: per-part temperature + bias on the LSE presence logit (pilot used "lse")
+  presence_prior: null   # filled by the engine from the train split (log-odds init of the bias)
 
 train:
   epochs: 30

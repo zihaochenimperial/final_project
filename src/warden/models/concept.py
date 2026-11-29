@@ -26,7 +26,8 @@ def _backbone(name: str, pretrained: bool, output_stride: int):
 
 class ConceptNet(nn.Module):
     def __init__(self, backbone="resnet50", pretrained=True, n_parts=9, m=4, channels=512,
-                 n_classes=10, lse_r=5.0, output_stride=16, concept_layer=True, cbm=False):
+                 n_classes=10, lse_r=5.0, output_stride=16, concept_layer=True, cbm=False,
+                 presence_head="lse", presence_prior=None):
         super().__init__()
         self.backbone, c_in = _backbone(backbone, pretrained, output_stride)
         self.P, self.m, self.r = n_parts, m, lse_r
@@ -42,6 +43,16 @@ class ConceptNet(nn.Module):
             head_in = c_in
         self.head = nn.Linear(head_in, n_classes)
         self.c_in = c_in
+        # ADR-024: presence logit = exp(t_p) * LSE_p(Zbar) + b_p (per-part temperature and bias; the concept map itself
+        # is unchanged). "lse" = the pilot head (no extra parameters), kept so pilot checkpoints still load.
+        if presence_head not in ("lse", "affine"):
+            raise ValueError(presence_head)
+        self.presence_head = presence_head if concept_layer else "lse"
+        if self.presence_head == "affine":
+            prior = torch.full((n_parts,), 0.2) if presence_prior is None else torch.as_tensor(presence_prior, dtype=torch.float32)
+            prior = prior.clamp(1e-3, 1 - 1e-3)
+            self.presence_bias = nn.Parameter(torch.log(prior / (1 - prior)))     # init: train log-odds
+            self.presence_logtemp = nn.Parameter(torch.zeros(n_parts))
 
     def param_groups(self, lr_backbone, lr_head):
         head = [p for n, p in self.named_parameters() if not n.startswith("backbone.")]
@@ -65,6 +76,8 @@ class ConceptNet(nn.Module):
         Z = a[:, : self.P * self.m].reshape(B, self.P, self.m, H, W)
         Zbar = Z.amax(2)
         presence = (torch.logsumexp(self.r * Zbar.flatten(2), -1) - math.log(H * W)) / self.r
+        if self.presence_head == "affine":
+            presence = presence * self.presence_logtemp.exp() + self.presence_bias
         h = F.relu(a[:, : self.P * self.m] if self.cbm else a)
         return {"Z": Z, "Zbar": Zbar, "presence": presence, "logits": self.head(h.mean((2, 3))), "feat": feat,
                 "act": a}
@@ -75,4 +88,5 @@ def build_model(cfg_model: dict, arm: dict, n_parts: int, concept_cfg: dict, n_c
         backbone=cfg_model["timm_name"], pretrained=cfg_model.get("pretrained", True),
         n_parts=n_parts, m=concept_cfg.get("filters_per_part", 4), channels=concept_cfg.get("channels", 512),
         n_classes=n_classes, lse_r=concept_cfg.get("lse_r", 5.0), output_stride=cfg_model.get("output_stride", 16),
-        concept_layer=arm.get("concept_layer", True), cbm=concept_cfg.get("cbm", False))
+        concept_layer=arm.get("concept_layer", True), cbm=concept_cfg.get("cbm", False),
+        presence_head=concept_cfg.get("presence_head", "lse"), presence_prior=concept_cfg.get("presence_prior"))

@@ -1,0 +1,7 @@
+# Screening Gate inward shift d = 0 px (ADR-019/024: grid 0/4/6, thickness clipping); identical to arm b otherwise
+name: ibs_d0
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: inward_band, shift_px: 0, width_px: 2, clip: true}

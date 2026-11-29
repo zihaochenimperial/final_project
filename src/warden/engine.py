@@ -93,6 +93,17 @@ def _plan_v3_targets(arm: dict) -> dict:
     return kw
 
 
+def _train_prevalence(train_loader, parts):
+    """Share of train images in which each part is labelled present (init of the presence bias, ADR-024)."""
+    ds = train_loader.dataset
+    base = ds.dataset if isinstance(ds, Subset) else ds
+    idx = ds.indices if isinstance(ds, Subset) else range(len(base))
+    from .data.rival10 import ALL_ATTRS
+    cols = [ALL_ATTRS.index(p) for p in parts]
+    lab = np.stack([np.asarray(base.ds.attr_labels(base.recs[i]))[cols] for i in idx]).astype(float)
+    return [float(x) for x in lab.mean(0)]
+
+
 def epoch_seed(seed: int, epoch: int) -> int:
     return int.from_bytes(hashlib.sha256(f"warden-data:{seed}:{epoch}".encode()).digest()[:8], "little")
 
@@ -185,6 +196,10 @@ def evaluate(model, loader, parts, dev, protocol):
             pos, neg = s[y[:, i] > 0, i], s[(y[:, i] == 0) & (sc[:, i] > 0), i]
             fpr[p] = M.fpr_at_tpr(pos, neg) if len(pos) and len(neg) else float("nan")
         res["fpr95_val"] = float(np.nanmean(list(fpr.values())))
+        st = torch.from_numpy(s).float(); yt = torch.from_numpy(y).float()
+        res["presence_bce"] = float(F.binary_cross_entropy_with_logits(st, yt))
+        prev = yt.mean(0).clamp(1e-6, 1 - 1e-6)                     # constant predictor at each part's val rate
+        res["presence_bce_base_rate"] = float(F.binary_cross_entropy(prev.expand_as(yt), yt))
         res["fpr95_per_part"] = fpr
     model.train()
     return res
@@ -203,6 +218,8 @@ def run(cfg: dict) -> dict:
     groups = load_same_class_groups(ROOT / cfg["data"]["same_class_groups"])
     train_loader, val_loader = make_loaders(cfg, splits, parts, groups)
     arm = cfg["arm"]
+    if cfg["concept"].get("presence_head") == "affine" and cfg["concept"].get("presence_prior") is None:
+        cfg["concept"]["presence_prior"] = _train_prevalence(train_loader, parts)
     model = build_model(cfg["model"], arm, len(parts), cfg["concept"]).to(dev)
     losses = {k: v.to(dev) for k, v in build_losses(arm, len(parts)).items()}
     tr = cfg["train"]
