@@ -55,7 +55,7 @@ s_p 的四分位（train）：beak 0.62–1.06；colored-eyes 0.94–1.80；text
 |---|---|---|---|
 | | | | |
 
-## 6. 需要你执行的冻结动作
+## 6. 需要你执行的冻结动作（在 GPU 服务器上，见 docs/GPU_RUNBOOK.md §0）
 ```bash
 python scripts/manifest.py data --root data/raw/rival10
 ```

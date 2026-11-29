@@ -26,7 +26,13 @@ if [ ! -d "$WARDEN_DATA_ROOT/meta" ]; then
 fi
 mkdir -p data/raw && ln -sfn "$WARDEN_DATA_ROOT" data/raw/rival10
 
-# 3. integrity: data manifest (must already be committed by the human) + split hash
+# 3. integrity: data manifest (generated and committed by the HUMAN, once) + split hash
+if [ ! -f data/MANIFEST_rival10_v1.sha256 ]; then
+  echo "Data MANIFEST missing. The zip hash already matched, so as the human run once:"
+  echo "  .venv/bin/python scripts/manifest.py data --root data/raw/rival10"
+  echo "  git add data/MANIFEST_rival10_v1.sha256 && git commit -m 'Freeze RIVAL10 data manifest v1' && git push origin main"
+  echo "then re-run this script."; exit 1
+fi
 .venv/bin/python scripts/verify_data.py --expect-split-hash db8e02781343b5b4a1403f0f4dc012654d6f1af1f9bd799b0b814728d4a201a8
 
 # 4. caches (deterministic; re-created on the server rather than copied)

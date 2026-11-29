@@ -20,7 +20,7 @@
 | TASK-011 | Phase 1 GPU 运行（P0/A/B/C） | A2 | runner @ GPU | ⬜ 等冻结动作 |
 
 ## 等你做（按顺序）
-1. 生成并提交数据 MANIFEST（data_audit §6）
+1. 在 GPU 服务器上生成并提交数据 MANIFEST（bootstrap 脚本会提示）
 2. 目检 `cache/audit_visual/`，签 G0；决定 stride 16 / 8（data_audit §4 第 2 点）
 3. 核对 ANCHOR §0、粘贴 §1；与导师确认改名、D3、门槛、内部代码
 4. PREREG：确认部件和预测表，填 TOST 等价界 → tag prereg-v1 → OSF
