@@ -35,3 +35,7 @@
 - 同臂两种子之间的差（种子噪声的第一次估计）
 
 - 判决：待 pilot 完成
+
+## 进度（运行记录，非规则改动）
+- 2026-11-29 05:58 按用户要求暂停：a_s0 ✅（31.6 min）、b_s0 ✅（36.4 min）已完成；warden_s0 停在 epoch 22/30（断点 `checkpoints/resume/PILOT5_warden_r18_s0/state.pt`）；a_s1、b_s1、warden_s1 未开始。
+- 续跑：`mkdir -p results/vibe/IDEA-005/logs && export WARDEN_DATA_ROOT=$HOME/data/rival10/RIVAL10 && bash ideas/IDEA-005/run.sh >> results/vibe/IDEA-005/logs/queue.log 2>&1`
