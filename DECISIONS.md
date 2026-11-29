@@ -87,6 +87,12 @@
 - 后果：从这两个 tag 起，hook 会拦截 PREREG.md、splits/、src/warden/eval/、conf/eval/、tests/golden/ 的修改；改动必须走解锁流程并写 ADR。OSF 上传和 ANCHOR 核对仍需要你本人完成。
 - 证据：`PREREG.md`、`conf/eval/protocol_v1.yaml`、`src/warden/eval/EVAL_MANIFEST.json`。
 
+## ADR-014 · 2026-11-29 · 冻结标记文件 FROZEN.json（标签推送被拒）
+- 背景：`eval-v1.0` 与 `prereg-v1` 已在本地打在 5bad732（该提交 CI 通过，run 46217108143），但本会话的 git 代理只允许推分支，推标签返回 HTTP 403。
+- 决定：提交 `FROZEN.json` 记录两个冻结点；hook、prereg_guard、session-context、freeze.sh 把"标签存在"或"FROZEN.json 中有记录"都视为已冻结。`FROZEN.json` 本身始终受保护。
+- 后果：冻结在任何机器上都生效，不依赖标签是否推送。你需要在自己的电脑上补推标签（命令见 PLAN.md），使 GitHub 上也有这两个标签。
+- 证据：`FROZEN.json`、`tests/test_hooks.py::test_frozen_marker_file_equals_tag`。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

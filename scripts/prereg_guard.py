@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALWAYS = ["ANCHOR.md", "data/MANIFEST", "logs/TEST_ACCESS.log"]
+ALWAYS = ["ANCHOR.md", "data/MANIFEST", "logs/TEST_ACCESS.log", "FROZEN.json"]
 AFTER_PREREG = ["PREREG.md", "splits/"]
 AFTER_EVAL = ["src/warden/eval/", "conf/eval/", "tests/golden/"]
 
@@ -20,7 +20,14 @@ def sh(*a):
 
 
 def tag_exists(t):
-    return bool(sh("git", "tag", "-l", t))
+    """Frozen if the git tag exists or the committed FROZEN.json marker names it (ADR-014)."""
+    if sh("git", "tag", "-l", t):
+        return True
+    f = ROOT / "FROZEN.json"
+    if f.exists():
+        import json
+        return bool(json.loads(f.read_text()).get(t))
+    return False
 
 
 def main():

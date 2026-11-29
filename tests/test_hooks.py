@@ -62,6 +62,14 @@ def test_eval_freeze_and_unlock(proj):
     assert run_hook(proj, "src/warden/eval/metrics.py") == 0
 
 
+def test_frozen_marker_file_equals_tag(proj):
+    (proj / "FROZEN.json").write_text('{"prereg-v1": "abc", "eval-v1.0": "abc"}')
+    assert run_hook(proj, "PREREG.md") == 2
+    assert run_hook(proj, "src/warden/eval/metrics.py") == 2
+    assert run_hook(proj, "FROZEN.json") == 2
+    assert run_hook(proj, "src/warden/losses/snr.py") == 0
+
+
 def test_normal_paths_allowed(proj):
     tag(proj, "prereg-v1"); tag(proj, "eval-v1.0")
     for rel in ["src/warden/losses/snr.py", "conf/arm/warden.yaml", "EXPERIMENT_LOG.md", "paper/main.tex"]:

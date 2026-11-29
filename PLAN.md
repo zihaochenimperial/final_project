@@ -21,5 +21,6 @@
 
 ## 等你做
 1. 核对 ANCHOR §0、粘贴 §1（我没有 Project 里的原文）；与导师确认改名、D3、门槛、内部代码
-2. 把 tag `prereg-v1` 对应的 PREREG.md 上传 OSF（需要你的账户）
+2. 在你电脑上补推冻结标签（本会话推标签被拒，ADR-014），然后把该提交的 PREREG.md 上传 OSF：
+   `git fetch origin && git tag -a eval-v1.0 5bad732 -m eval-v1.0 && git tag -a prereg-v1 5bad732 -m prereg-v1 && git push origin eval-v1.0 prereg-v1`
 3. 提供 GPU：在你电脑上开 Claude 会话（桌面应用或 `claude remote-control`）或租 GPU → `docs/GPU_RUNBOOK.md`

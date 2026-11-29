@@ -1,0 +1,5 @@
+{
+  "prereg-v1": "5bad7325d51e0fce2894334d329988ed81043292",
+  "eval-v1.0": "5bad7325d51e0fce2894334d329988ed81043292",
+  "note": "Freeze markers (ADR-013, ADR-014). Equivalent to the git tags of the same name; hooks and prereg_guard treat either as frozen. Never edit."
+}
