@@ -93,6 +93,12 @@
 - 后果：冻结在任何机器上都生效，不依赖标签是否推送。你需要在自己的电脑上补推标签（命令见 PLAN.md），使 GitHub 上也有这两个标签。
 - 证据：`FROZEN.json`、`tests/test_hooks.py::test_frozen_marker_file_equals_tag`。
 
+## ADR-015 · 2026-11-29 · DataLoader worker 数固定为 16
+- 背景：本机（WSL2，20 核，RTX 3070 Ti Laptop）实测 R18 默认 4 个 worker 时每步 0.40 s、GPU 利用率约 19%，瓶颈在 CPU 数据管线；16 个 worker 时 0.23 s/步（docs/GPU_RUNBOOK.md §1b）。
+- 决定（用户批准）：`conf/data/rival10.yaml` 的 `num_workers` 由 4 改为 16，对所有臂相同，在 Phase 1 第一个正式 run 之前生效，之后不再改。
+- 后果：worker 数会改变增强随机流的分配，因此全程固定；此前没有任何正式 run，不影响已有结果。不涉及 PREREG、切分或评估代码。
+- 证据：`docs/GPU_RUNBOOK.md` §1b、`handoff/TASK-011.md`。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
