@@ -21,10 +21,61 @@ from .eval import EVAL_VERSION
 from .eval import metrics as M
 
 
+def _loc_metrics(Zmap, m, protocol):
+    g_px, r_px = protocol["annulus"]["g_px"], protocol["annulus"]["r_px"]
+    A = M.readout(Zmap, m.shape)
+    return dict(sl=M.surround_leakage(A, m, annulus(m, g_px, r_px)), sl_g0=M.surround_leakage(A, m, annulus(m, 0, r_px)),
+                eim=M.energy_in_mask(A, m), iou_q=M.iou_at_q(A, m),
+                pointing=float(M.pointing_game(A, m, protocol["pointing_game_tol_px"])),
+                bf=M.boundary_f_score(M.top_fraction_binarize(A, m.mean()), m, protocol["boundary_f_tol_px"]),
+                **{f"slcbm_{k}": v for k, v in M.slcbm_soft_metrics(A, m).items()})
+
+
+def collect_p0(model, loader, parts, dev, protocol):
+    """P0 (plain ResNet): Grad-CAM of the TRUE class used as the localisation map for every present part
+    (the 'beat a plain ResNet' reference for SL; P0 has no presence logits, so no AP / FPR)."""
+    from .engine import _gradcam
+
+    model.eval()
+    recs = []
+    for batch in loader:
+        x, y = batch["image"].to(dev), batch["label"].to(dev)
+        cam = _gradcam(model, x, y).cpu().numpy()
+        with torch.no_grad():
+            pred = model(x)["logits"].argmax(1).cpu().numpy()
+        for b in range(len(x)):
+            r = {"id": batch["id"][b], "label": int(batch["label"][b]), "pred": int(pred[b]), "parts": {}}
+            for pi, p in enumerate(parts):
+                m = batch["mask224"][b, pi].numpy()
+                d = {"present": int(batch["present"][b, pi])}
+                if d["present"] and m.any() and not m.all():
+                    d.update(_loc_metrics(cam[b], m, protocol))
+                r["parts"][p] = d
+            recs.append(r)
+    return recs
+
+
+LOC_KEYS = ("sl", "sl_g0", "eim", "iou_q", "pointing", "bf", "slcbm_iou", "slcbm_dice", "slcbm_prec_iou")
+
+
+def summarize_localization(test, parts):
+    out = {"eval_version": EVAL_VERSION, "n_test": len(test),
+           "top1": float(np.mean([r["pred"] == r["label"] for r in test])) if test else float("nan"), "parts": {}}
+    for p in parts:
+        res = {}
+        for k in LOC_KEYS:
+            v = [r["parts"][p][k] for r in test if k in r["parts"][p] and r["parts"][p][k] == r["parts"][p][k]]
+            res[k] = float(np.mean(v)) if v else float("nan")
+        out["parts"][p] = res
+    for k in LOC_KEYS:
+        vals = [out["parts"][p][k] for p in parts if out["parts"][p][k] == out["parts"][p][k]]
+        out[f"macro_{k}"] = float(np.mean(vals)) if vals else float("nan")
+    return out
+
+
 @torch.no_grad()
 def collect(model, loader, parts, dev, protocol, localization=True):
     model.eval()
-    g_px, r_px = protocol["annulus"]["g_px"], protocol["annulus"]["r_px"]
     recs = []
     for batch in loader:
         x = batch["image"].to(dev)
@@ -39,13 +90,7 @@ def collect(model, loader, parts, dev, protocol, localization=True):
                      "logit": float(pres[b, pi]), "max_z": float(Zb[b, pi].max())}
                 m = batch["mask224"][b, pi].numpy()
                 if localization and d["present"] and m.any() and not m.all():
-                    A = M.readout(Zb[b, pi], m.shape)
-                    O = annulus(m, g_px, r_px)
-                    d.update(sl=M.surround_leakage(A, m, O), sl_g0=M.surround_leakage(A, m, annulus(m, 0, r_px)),
-                             eim=M.energy_in_mask(A, m), iou_q=M.iou_at_q(A, m),
-                             pointing=float(M.pointing_game(A, m, protocol["pointing_game_tol_px"])),
-                             bf=M.boundary_f_score(M.top_fraction_binarize(A, m.mean()), m, protocol["boundary_f_tol_px"]),
-                             **{f"slcbm_{k}": v for k, v in M.slcbm_soft_metrics(A, m).items()})
+                    d.update(_loc_metrics(Zb[b, pi], m, protocol))
                 r["parts"][p] = d
             recs.append(r)
     return recs

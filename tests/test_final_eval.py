@@ -51,3 +51,26 @@ def test_mondrian_groups():
     s = summarize(val, cal, test, ["wings"], PROTO, classes_of=classes)
     c = s["parts"]["wings"]["conformal"]["0.05"]
     assert set(c["mondrian_groups"]) == {"a", "b"} and 0 <= c["mondrian_fpr"] <= 1
+
+
+def test_p0_collect_on_val_split_smoke():
+    """collect_p0 + summarize_localization on a few VAL images (real data if present, never test)."""
+    import os
+    data = Path(os.environ.get("WARDEN_DATA_ROOT", ROOT / "data/raw/rival10"))
+    if not (data / "meta").exists():
+        pytest.skip("RIVAL10 not downloaded")
+    import torch
+    from torch.utils.data import DataLoader, Subset
+    from warden.data.dataset import RivalParts, load_same_class_groups
+    from warden.data.splits import load_splits
+    from warden.engine import _collate
+    from warden.final import collect_p0, summarize_localization
+    from warden.models import ConceptNet
+
+    splits = load_splits(str(ROOT / "splits/rival10_v1.json"))
+    parts = ["wings", "beak"]
+    ds = RivalParts(data, splits["val"][:8], splits, parts, load_same_class_groups(ROOT / "results/audit/g0_verdict.json"), train=False)
+    model = ConceptNet("resnet18", pretrained=False, concept_layer=False)
+    recs = collect_p0(model, DataLoader(ds, batch_size=4, collate_fn=_collate), parts, torch.device("cpu"), PROTO)
+    s = summarize_localization(recs, parts)
+    assert s["n_test"] == 8 and 0 <= s["top1"] <= 1

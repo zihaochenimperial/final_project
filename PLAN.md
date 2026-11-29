@@ -16,7 +16,7 @@
 | TASK-004 | 事前 θ_p 表 | A5 A6 | 本地 | ✅（results/prereg/） |
 | TASK-005 | 指标与 conformal 交叉核对 | A3 A4 | 本地 | ✅（C-IoU 口径和 Part Specificity 待定） |
 | TASK-006 | 模型、全部臂损失、训练引擎、搜索 | A2 | 本地 | ✅（CPU 冒烟） |
-| TASK-010 | final_eval 驱动 | A3 A4 | 本地 | ✅（P0 的 Grad-CAM 部分待补） |
+| TASK-010 | final_eval 驱动（含 P0 Grad-CAM） | A3 A4 | 本地 | ✅ |
 | TASK-011 | Phase 1 GPU 运行（P0/A/B/C） | A2 | runner @ GPU | ⬜ 等冻结动作 |
 
 ## 等你做（按顺序）

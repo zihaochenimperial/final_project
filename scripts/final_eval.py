@@ -42,7 +42,7 @@ if __name__ == "__main__":
     from warden.data.dataset import RivalParts, load_same_class_groups
     from warden.data.splits import load_splits
     from warden.engine import _collate
-    from warden.final import collect, summarize
+    from warden.final import collect, collect_p0, summarize, summarize_localization
     from warden.models import build_model
 
     ck = torch.load(a.checkpoint or ROOT / "checkpoints" / f"{a.run_id}.pt", map_location="cpu")
@@ -53,8 +53,6 @@ if __name__ == "__main__":
     parts = list(cfg["data"]["parts"])
     model = build_model(cfg["model"], cfg["arm"], len(parts), cfg["concept"]).to(dev)
     model.load_state_dict(ck["model"])
-    if model.concept is None:
-        sys.exit("P0 has no presence logits; its Grad-CAM localisation is evaluated by scripts/eval_p0.py (TODO)")
     splits = load_splits(str(ROOT / cfg["split_file"]))
     groups = load_same_class_groups(ROOT / cfg["data"]["same_class_groups"])
     protocol = yaml.safe_load((ROOT / cfg["eval_protocol"]).read_text())
@@ -63,12 +61,15 @@ if __name__ == "__main__":
         ds = RivalParts(cfg["data"]["root"], splits[split], splits, parts, groups, train=False)
         return DataLoader(ds, batch_size=a.batch, num_workers=4, collate_fn=_collate)
 
-    val = collect(model, loader("val"), parts, dev, protocol, localization=False)
-    calib = collect(model, loader("calib"), parts, dev, protocol, localization=False)
-    test = collect(model, loader("test"), parts, dev, protocol, localization=True)
-    import csv
-    classes_of = {r["id"]: r["class"] for r in csv.DictReader(open(ROOT / "data/index/rival10_index.csv"))}
-    res = summarize(val, calib, test, parts, protocol, classes_of=classes_of)
+    if model.concept is None:                 # P0: Grad-CAM localisation + top-1 only
+        res = summarize_localization(collect_p0(model, loader("test"), parts, dev, protocol), parts)
+    else:
+        val = collect(model, loader("val"), parts, dev, protocol, localization=False)
+        calib = collect(model, loader("calib"), parts, dev, protocol, localization=False)
+        test = collect(model, loader("test"), parts, dev, protocol, localization=True)
+        import csv
+        classes_of = {r["id"]: r["class"] for r in csv.DictReader(open(ROOT / "data/index/rival10_index.csv"))}
+        res = summarize(val, calib, test, parts, protocol, classes_of=classes_of)
     res.update(run_id=a.run_id, arm=a.arm, git_sha=git("rev-parse", "HEAD"), access_log_line=line)
     out = ROOT / "results/final" / f"{a.run_id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
