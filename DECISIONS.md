@@ -151,6 +151,16 @@
 - 报告和论文注明："缺席标签由 AI 盲标、作者抽查 20 张"。
 - 签字：________
 
+## ADR-023 · 2026-11-29 · Mechanism Gate 增加分辨率轴（stride 32 / 16 / 8），训练前写下预测
+- 状态：**草稿，待用户本人签字后生效**。内容由聊天端 Claude 提出；执行端估算成本并计算几何预测（未训练）。
+- 提议：Mechanism Gate 里原来的 stride 8 vs 16 对照扩展为 stride 32 / 16 / 8（ResNet-18；区域监督、部件边界、各分辨率下一个向内位移），开发种子 0–2，沿用 Screening 选出的辅助缩放，不重新搜索；约 12.7 GPU·h。
+- 成本（`docs/audit/RESOLUTION_AXIS.md` §1）：stride 32 ≈ 0.62 h/run，stride 8 ≈ 0.79 h/run（显存 5.6 GB，可行）；stride 16 + 448 输入 batch 64 超出 8 GB（≈ 5.3 h/run），batch 32 需梯度累积且 BN 批量减半。**推荐 stride 8 @224**（与 448 方案几何上等价）。
+- 训练前的两个预测（并列写入，由实验裁决；`results/audit/resolution_predictions.json`）：
+  - H-linear（聊天端）：边界臂的外移量和外溢差距随 stride 近似线性（σ_up = s/√6 ≈ 13.1 / 6.5 / 3.3 px），IBS 最佳位移按同一比例缩放。
+  - P-geometry（执行端计算）：可学习目标的外移 +1.3 / +3.7 / +10.0 px（每翻倍 ×2.7–2.9，超线性）；SL 外环里的质量 ≈ 2 % / 2 % / 17 %（stride 8 / 16 / 32，不成比例）；按 s/16 缩放的位移在 stride 32 下无法把质量移进部件，最佳位移应由可学习质量的位置决定。
+- 待定：每个 stride 用哪个 d（按 H-linear 或 P-geometry 规则）。
+- 签字：________
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

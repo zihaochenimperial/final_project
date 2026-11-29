@@ -52,7 +52,7 @@ def seed_all(s):
 def make_loaders(cfg, splits, parts, groups):
     d = cfg["data"]
     common = dict(root=d["root"], splits=splits, parts=parts, same_class_groups=groups,
-                  stride=cfg["model"].get("output_stride", 16),
+                  stride=cfg["model"].get("output_stride", 16), size=int(d.get("image_size", 224)),
                   g_cells=cfg["arm"].get("annulus", {}).get("g_cells", 1),
                   r_cells=cfg["arm"].get("annulus", {}).get("r_cells", 1),
                   edge_dir=d.get("edge_dir") if cfg["arm"].get("boundary", {}).get("target") == "pidinet_edge" else None,

@@ -321,6 +321,7 @@ Surround Leakage、部件识别 AP、同类缺席 FPR@95。
 
 ### Mechanism Gate 阶段：机制与消融（01-18 至 02-14，≤ 39 GPU·h）
 - 在 d* 上做 IBS+neg、IBS+LE、IBS-full、ERODE、C5、D2、D3，Rao Energy loss，以及关键的 stride 8/16 和边界质量扰动对照。
+- **（ADR-023 草稿，待签字）分辨率轴**：stride 32 / 16 / 8 × {区域监督、部件边界、各分辨率一个向内位移} × 开发种子 0–2，约 12.7 GPU·h；推荐 stride 8 @224 而非 stride 16 @448。训练前预测（H-linear 与 P-geometry 并列）见 `docs/audit/RESOLUTION_AXIS.md` §2。
 - **V4 盲预测**：只用 B 和开发部分拟合核参数，预测留出的 d、部件或 stride，然后揭盲比较。
 
 ### Transfer Gate 阶段：跨模型与跨数据集桥接（02-15 至 02-28，≤ 48 GPU·h）

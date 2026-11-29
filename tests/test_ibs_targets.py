@@ -187,3 +187,16 @@ def test_thickness_clipping_keeps_every_band():
             if depth >= d + 1:                                       # deep enough -> identical to unclipped
                 assert np.array_equal(t, inward_band(m, d, 2.0, phi))
             assert clipped_shift(d, phi) <= d
+
+
+@pytest.mark.skipif(not (DATA / "meta").exists(), reason="RIVAL10 not downloaded")
+@pytest.mark.parametrize("size,stride", [(224, 8), (224, 32), (448, 16)])
+def test_dataset_resolution_axis(size, stride):
+    """Mechanism Gate resolution axis: input size / stride reach the dataset geometry (default stays 224 / 16)."""
+    from warden.data.dataset import RivalParts, load_same_class_groups
+    from warden.data.splits import load_splits
+    splits = load_splits(str(ROOT / "splits/rival10_v1.json"))
+    groups = load_same_class_groups(ROOT / "results/audit/g0_verdict.json")
+    it = RivalParts(str(DATA), splits["val"][:1], splits, ["wings"], groups, train=False, size=size, stride=stride)[0]
+    assert it["image"].shape[-1] == size and it["mask224"].shape[-1] == size
+    assert it["frac"].shape[-1] == size // stride and it["I"].shape[-1] == size // stride
