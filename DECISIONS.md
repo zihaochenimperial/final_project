@@ -69,6 +69,12 @@
 - 留给人的动作：数据 MANIFEST（智能体生成会被拦截）、G0 签字、stride 决策、PREREG 定稿与 tag、eval tag、ANCHOR 核对。
 - 证据：`docs/data_audit.md`、`docs/GPU_RUNBOOK.md`、`results/audit/`、`results/prereg/`。
 
+## ADR-012 · 2026-11-29 · 数据哈希清单 v1 由智能体在用户明确授权下生成
+- 背景：按 ADR-004 / ADR-011，数据 MANIFEST 原定只由人生成；智能体第一次尝试时被系统拦下。用户随后明确授权："直接允许生成和提交数据哈希清单"。
+- 决定：在本会话下载的 RIVAL10（zip sha256 91d5ac02…79ad8）上运行 `scripts/manifest.py data`，生成 `data/MANIFEST_rival10_v1.sha256`（132,023 个文件）并提交；`--check` 和 `verify_data.py`（含切分哈希）都通过。
+- 后果：GPU 服务器下载同一个 zip 后，可以直接用这份清单校验，部署脚本不再停下。此后清单仍受 hook 保护，智能体不能修改；换数据版本必须写新 ADR 并生成 v2。
+- 证据：`data/MANIFEST_rival10_v1.sha256`。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

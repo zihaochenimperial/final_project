@@ -13,4 +13,4 @@
 
 ## 状态（2026-11-29）
 - ✅ 已下载（Box，zip sha256 91d5ac02…79ad8）；适配器 `src/warden/data/rival10.py` 解码结果与官方逐像素一致；`data/index/rival10_index.csv` 计数 21,098 / 5,286
-- ⬜ **由你生成并提交** `data/MANIFEST_rival10_v1.sha256`（智能体生成被拦截，符合规则）：`python scripts/manifest.py data --root data/raw/rival10`
+- ✅ `data/MANIFEST_rival10_v1.sha256` 已在你授权后生成并提交（132,023 个文件，ADR-012）

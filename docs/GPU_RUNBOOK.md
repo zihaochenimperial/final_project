@@ -5,7 +5,7 @@
 
 ## 0. 租卡前你要准备的
 - 冻结动作（只能由你做，智能体被禁止）：
-  1. 数据哈希清单：在 GPU 服务器上第一次运行 `gpu_bootstrap.sh` 时，脚本校验完 zip 哈希后会停下，并提示你执行生成命令（开发会话是临时云容器，你没有它的终端，所以改到服务器上由你执行）
+  1. 数据哈希清单：✅ 已提交（ADR-012），部署脚本会直接用它校验服务器上的数据
   2. 在 `DECISIONS.md` 签 G0（`docs/data_audit.md` §7），并决定 stride 问题（§4 第 2 点）
   3. 把 `results/prereg/theta_table.md` 抄进 PREREG §5，确认部件列表、等价界，打 tag `prereg-v1`、上传 OSF
   4. 审完 TASK-005 的交叉核对结论后，打 tag `eval-v1.0`，运行 `scripts/freeze.sh`

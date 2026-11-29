@@ -10,7 +10,7 @@
 
 | 卡 | 内容 | ANCHOR | 负责 | 状态 |
 |---|---|---|---|---|
-| TASK-001 | RIVAL10 下载、适配器、索引 | A1 | 本地 | ✅（MANIFEST 待你生成） |
+| TASK-001 | RIVAL10 下载、适配器、索引、MANIFEST | A1 | 本地 | ✅（ADR-012） |
 | TASK-002 | 切分 rival10_v1 | A1 | 本地 | ✅ |
 | TASK-003 | 数据审计 → G0 建议 | A4 A6 | 本地 | ✅（目检和签字待你） |
 | TASK-004 | 事前 θ_p 表 | A5 A6 | 本地 | ✅（results/prereg/） |
@@ -20,9 +20,8 @@
 | TASK-011 | Phase 1 GPU 运行（P0/A/B/C） | A2 | runner @ GPU | ⬜ 等冻结动作 |
 
 ## 等你做（按顺序）
-1. 在 GPU 服务器上生成并提交数据 MANIFEST（bootstrap 脚本会提示）
-2. 目检 `cache/audit_visual/`，签 G0；决定 stride 16 / 8（data_audit §4 第 2 点）
-3. 核对 ANCHOR §0、粘贴 §1；与导师确认改名、D3、门槛、内部代码
-4. PREREG：确认部件和预测表，填 TOST 等价界 → tag prereg-v1 → OSF
-5. 确认 C-IoU 口径（ADR-010）→ tag eval-v1.0 → `scripts/freeze.sh`
-6. 建 W&B project、租 GPU → `docs/GPU_RUNBOOK.md`
+1. 目检 `cache/audit_visual/`，签 G0；决定 stride 16 / 8（data_audit §4 第 2 点）
+2. 核对 ANCHOR §0、粘贴 §1；与导师确认改名、D3、门槛、内部代码
+3. PREREG：确认部件和预测表，填 TOST 等价界 → tag prereg-v1 → OSF
+4. 确认 C-IoU 口径（ADR-010）→ tag eval-v1.0 → `scripts/freeze.sh`
+5. 建 W&B project、租 GPU → `docs/GPU_RUNBOOK.md`

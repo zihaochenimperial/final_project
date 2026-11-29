@@ -8,7 +8,7 @@
 - 计数：train 21,098 / test 5,286，与论文一致（`scripts/build_index.py` 有断言）。
 - mask 解码：`warden.data.rival10.decode_mask` 与官方 `LocalRIVAL10.save_uri_as_img` 逐像素一致（`tests/test_rival10_adapter.py`；在真实数据上抽查 157 个 mask，差异为 0）。
 - 切分 `splits/rival10_v1.json`（seed 0，按类分层 80/10/10）：train 16,876 / val 2,111 / calib 2,111 / test 5,286。计划写的是 16,878 / 2,110 / 2,110，差异来自按类四舍五入。sha256 = `db8e02781343b5b4a1403f0f4dc012654d6f1af1f9bd799b0b814728d4a201a8`。
-- **数据哈希清单 `data/MANIFEST_rival10_v1.sha256` 还没生成**：按规则只能由你生成，见第 6 节的命令。
+- 数据哈希清单 `data/MANIFEST_rival10_v1.sha256`：已生成（第 6 节）。
 
 ## 2. 部件统计（train；s_p = √面积 / 16）
 
@@ -55,13 +55,8 @@ s_p 的四分位（train）：beak 0.62–1.06；colored-eyes 0.94–1.80；text
 |---|---|---|---|
 | | | | |
 
-## 6. 需要你执行的冻结动作（在 GPU 服务器上，见 docs/GPU_RUNBOOK.md §0）
-```bash
-python scripts/manifest.py data --root data/raw/rival10
-```
-```bash
-git add data/MANIFEST_rival10_v1.sha256 && git commit -m "Freeze RIVAL10 data manifest v1"
-```
+## 6. 数据哈希清单
+✅ 已生成并提交 `data/MANIFEST_rival10_v1.sha256`（132,023 个文件，用户授权，ADR-012）；`scripts/verify_data.py` 校验通过。
 
 ## 7. G0 判定建议
 - 建议：**PASS**，纳入 9 个部件（long-snout、wings、wheels、text、horns、ears、colored-eyes、tail、mane）。

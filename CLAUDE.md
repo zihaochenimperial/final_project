@@ -41,7 +41,7 @@ python scripts/prereg_guard.py --base origin/main   # 本地跑 prereg-guard
 
 ## Git 流程（ADR-007）
 - 默认：工作在开发分支提交后，**直接合并到 `main` 并推送**（fast-forward 优先，否则 `git merge --no-ff`），不另开 PR。合并前本地必须通过 `pytest -q`、fairness-check 和 `python scripts/prereg_guard.py --base origin/main`。
-- 冻结动作（打 tag、写 MANIFEST）仍然只由人执行。
+- 冻结动作（打 tag、写 MANIFEST）由人执行，或在用户明确授权后执行并写 ADR（数据 MANIFEST v1 即如此，见 ADR-012）。
 
 ## 写作与交接
 - 不确定时写入 `handoff/`，不要猜。
