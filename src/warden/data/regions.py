@@ -102,14 +102,27 @@ def part_scale(mask: np.ndarray, stride: int) -> float:
 
 
 # ----------------------------------------------------------------------------- PLAN_v3 §4.2 targets (TASK-108)
-def inward_band(mask: np.ndarray, shift_px: float, width_px: float = 2.0, phi: np.ndarray | None = None) -> np.ndarray:
+def clipped_shift(shift_px: float, phi: np.ndarray) -> float:
+    """Thickness clipping (ADR-019): d_eff = min(d, max(depth - 1, 0)), depth = max inside distance (px).
+
+    With w = 2 the band [-d_eff - 1, -d_eff + 1] then always contains the deepest pixel ring, so no part with a
+    non-empty mask loses its band; parts deeper than d + 1 are unaffected.
+    """
+    depth = float(-phi[phi < 0].min()) if (phi < 0).any() else 0.0
+    return min(float(shift_px), max(depth - 1.0, 0.0))
+
+
+def inward_band(mask: np.ndarray, shift_px: float, width_px: float = 2.0, phi: np.ndarray | None = None,
+                clip: bool = False) -> np.ndarray:
     """I_d = {-d - w/2 <= phi <= -d + w/2} ∩ M  (pixels; phi < 0 inside, never 0).
 
     d = 0, w = 2 keeps only the innermost ring (phi = -1); the part-boundary arm's target is |phi| <= 1, i.e. the
-    same ring plus the outermost outside ring. Thin parts can give an empty band for large d.
+    same ring plus the outermost outside ring. Without clipping, thin parts give an empty band for large d;
+    clip=True uses d_eff = clipped_shift(d, phi).
     """
     phi = signed_distance(mask) if phi is None else phi
-    return (phi >= -shift_px - width_px / 2.0) & (phi <= -shift_px + width_px / 2.0) & (phi < 0)
+    d = clipped_shift(shift_px, phi) if clip else shift_px
+    return (phi >= -d - width_px / 2.0) & (phi <= -d + width_px / 2.0) & (phi < 0)
 
 
 def misplaced_contour(contour: np.ndarray, shift_px: int, key: str) -> np.ndarray:

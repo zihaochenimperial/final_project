@@ -81,7 +81,8 @@ def _plan_v3_targets(arm: dict) -> dict:
     b = arm.get("boundary") or {}
     kw = {}
     if b.get("target") == "inward_band":
-        kw.update(band_shift_px=float(b["shift_px"]), band_width_px=float(b.get("width_px", 2.0)))
+        kw.update(band_shift_px=float(b["shift_px"]), band_width_px=float(b.get("width_px", 2.0)),
+                  band_clip=bool(b.get("clip", False)))
     if b.get("target") == "misplaced_contour":
         kw.update(misplace_px=int(b["misplace_px"]))
     if arm.get("region_erode_px"):

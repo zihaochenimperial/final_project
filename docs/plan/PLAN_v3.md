@@ -404,4 +404,5 @@ Surround Leakage、部件识别 AP、同类缺席 FPR@95。
   - 新增 ERODE、C′、IBS 消融系列；
   - eval-v2 规格；开发 seed 和确认 seed 分离；
   - 240 GPU·h 分阶段预算；Pilot Audit Gate 任务卡 TASK-101 至 109。
+- 2026-11-29 待签字修订（未生效）：ADR-017（2×2 臂、等量辅助对照）、ADR-018（Screening Go 规则改用外环遮挡下的 AP）、ADR-019（d 网格 {0,4,6,8} + 厚度截断）、ADR-020（搜索方案）、ADR-021（存在头，选项待定）。
 - v3 仓库落地（2026-11-29）：门槛改用英文名；评测路径改为 `src/warden/eval/`；审计分支 `audit/v3-pilot-audit`；汇总报告改名 `PILOT_AUDIT_GATE_REPORT.md`。

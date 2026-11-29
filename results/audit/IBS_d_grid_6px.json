@@ -1,0 +1,181 @@
+{
+ "criterion": {
+  "distinct_if_median_L1_ge": 0.25,
+  "and_share_L1_lt_0.1_le": 0.1
+ },
+ "n_instances": 1501,
+ "per_d": {
+  "0": {
+   "share_clipped": 0.0,
+   "share_empty_without_clipping": 0.0,
+   "share_empty_with_clipping": 0.0,
+   "mean_pos_px": 187.14990006662225
+  },
+  "4": {
+   "share_clipped": 0.1312458361092605,
+   "share_empty_without_clipping": 0.03264490339773484,
+   "share_empty_with_clipping": 0.0,
+   "mean_pos_px": 381.3624250499667
+  },
+  "6": {
+   "share_clipped": 0.2838107928047968,
+   "share_empty_without_clipping": 0.1312458361092605,
+   "share_empty_with_clipping": 0.0,
+   "mean_pos_px": 319.48367754830116
+  },
+  "8": {
+   "share_clipped": 0.41372418387741505,
+   "share_empty_without_clipping": 0.2838107928047968,
+   "share_empty_with_clipping": 0.0,
+   "mean_pos_px": 255.49367088607596
+  }
+ },
+ "per_part_clipped": {
+  "long-snout": {
+   "n": 232,
+   "median_depth_px": 12.0,
+   "d0": 0.0,
+   "d4": 0.06465517241379311,
+   "d6": 0.1810344827586207,
+   "d8": 0.3146551724137931
+  },
+  "wings": {
+   "n": 139,
+   "median_depth_px": 16.0,
+   "d0": 0.0,
+   "d4": 0.02877697841726619,
+   "d6": 0.11510791366906475,
+   "d8": 0.16546762589928057
+  },
+  "wheels": {
+   "n": 202,
+   "median_depth_px": 14.560219778561036,
+   "d0": 0.0,
+   "d4": 0.054455445544554455,
+   "d6": 0.14356435643564355,
+   "d8": 0.26732673267326734
+  },
+  "text": {
+   "n": 172,
+   "median_depth_px": 8.0,
+   "d0": 0.0,
+   "d4": 0.20930232558139536,
+   "d6": 0.436046511627907,
+   "d8": 0.5813953488372093
+  },
+  "horns": {
+   "n": 70,
+   "median_depth_px": 6.854101966249685,
+   "d0": 0.0,
+   "d4": 0.2857142857142857,
+   "d6": 0.5,
+   "d8": 0.7285714285714285
+  },
+  "ears": {
+   "n": 331,
+   "median_depth_px": 10.0,
+   "d0": 0.0,
+   "d4": 0.16012084592145015,
+   "d6": 0.32326283987915405,
+   "d8": 0.4380664652567976
+  },
+  "colored-eyes": {
+   "n": 98,
+   "median_depth_px": 9.055385138137417,
+   "d0": 0.0,
+   "d4": 0.10204081632653061,
+   "d6": 0.3163265306122449,
+   "d8": 0.4489795918367347
+  },
+  "tail": {
+   "n": 182,
+   "median_depth_px": 8.031128874149275,
+   "d0": 0.0,
+   "d4": 0.22527472527472528,
+   "d6": 0.4010989010989011,
+   "d8": 0.5274725274725275
+  },
+  "mane": {
+   "n": 75,
+   "median_depth_px": 9.055385138137417,
+   "d0": 0.0,
+   "d4": 0.09333333333333334,
+   "d6": 0.24,
+   "d8": 0.4666666666666667
+  }
+ },
+ "steps": [
+  {
+   "from_px": 0,
+   "to_px": 4,
+   "all_instances": {
+    "n": 1501,
+    "median_L1": 0.49471863089122825,
+    "share_L1_lt_0.1": 0.03264490339773484,
+    "median_expressible_cosine": 0.9168941527472081,
+    "DISTINCT": true
+   },
+   "neither_clipped": {
+    "n": 1304,
+    "median_L1": 0.5147213604587842,
+    "share_L1_lt_0.1": 0.009202453987730062,
+    "median_expressible_cosine": 0.9115605661485862,
+    "DISTINCT": true
+   }
+  },
+  {
+   "from_px": 4,
+   "to_px": 6,
+   "all_instances": {
+    "n": 1501,
+    "median_L1": 0.27163213326908514,
+    "share_L1_lt_0.1": 0.2045303131245836,
+    "median_expressible_cosine": 0.9748763883233267,
+    "DISTINCT": false
+   },
+   "neither_clipped": {
+    "n": 1075,
+    "median_L1": 0.3152190396754687,
+    "share_L1_lt_0.1": 0.021395348837209303,
+    "median_expressible_cosine": 0.9695047423585144,
+    "DISTINCT": true
+   }
+  },
+  {
+   "from_px": 6,
+   "to_px": 8,
+   "all_instances": {
+    "n": 1501,
+    "median_L1": 0.2715981193100473,
+    "share_L1_lt_0.1": 0.3264490339773484,
+    "median_expressible_cosine": 0.9744526528908576,
+    "DISTINCT": false
+   },
+   "neither_clipped": {
+    "n": 880,
+    "median_L1": 0.3714300987629009,
+    "share_L1_lt_0.1": 0.011363636363636364,
+    "median_expressible_cosine": 0.9582213411002591,
+    "DISTINCT": true
+   }
+  },
+  {
+   "from_px": 4,
+   "to_px": 8,
+   "all_instances": {
+    "n": 1501,
+    "median_L1": 0.5452813750535284,
+    "share_L1_lt_0.1": 0.19253830779480346,
+    "median_expressible_cosine": 0.9031004564523663,
+    "DISTINCT": false
+   },
+   "neither_clipped": {
+    "n": 880,
+    "median_L1": 0.6695201889664284,
+    "share_L1_lt_0.1": 0.0011363636363636363,
+    "median_expressible_cosine": 0.8640676595463774,
+    "DISTINCT": true
+   }
+  }
+ ]
+}

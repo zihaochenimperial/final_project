@@ -37,7 +37,8 @@ class RivalParts(Dataset):
     def __init__(self, root, ids, splits, parts, same_class_groups, train=True, size=224, stride=16,
                  g_cells=1.0, r_cells=1.0, crop_scale=(0.6, 1.0), hflip=True, edge_dir=None,
                  perturb_px: float = 0.0, band_shift_px: float | None = None, band_width_px: float = 2.0,
-                 misplace_px: int = 0, erode_px: float = 0.0, ring_px: tuple | None = None):
+                 misplace_px: int = 0, erode_px: float = 0.0, ring_px: tuple | None = None,
+                 band_clip: bool = False):
         TestSetGuard(splits).check(ids)
         self.ds = Rival10(root)
         recs = {}
@@ -56,6 +57,7 @@ class RivalParts(Dataset):
         self.perturb_px = perturb_px     # C4: contour of M dilated/eroded by perturb_px (Hausdorff = perturb_px)
         # PLAN_v3 (TASK-108); all default to "off", so existing arms get exactly the same items as before
         self.band_shift_px, self.band_width_px = band_shift_px, band_width_px   # inward-shifted positive band
+        self.band_clip = band_clip       # ADR-019 thickness clipping of the inward shift
         self.misplace_px = misplace_px   # misplaced contour: part contour translated by this many px
         self.erode_px = erode_px         # region target from the mask eroded by this many px
         self.ring_px = ring_px           # (g, w) px: pixel annulus for the annulus-negative / leakage-energy terms
@@ -122,7 +124,7 @@ class RivalParts(Dataset):
                 if mp.any() and not mp.all():
                     contour[pi] = contour_band(mp, 2.0)
             elif self.band_shift_px is not None:
-                contour[pi] = inward_band(m, self.band_shift_px, self.band_width_px, phi)
+                contour[pi] = inward_band(m, self.band_shift_px, self.band_width_px, phi, clip=self.band_clip)
             else:
                 contour[pi] = contour_band(m, 2.0, phi)
             if self.misplace_px > 0:

@@ -173,3 +173,17 @@ def test_build_losses_adr017_arms():
         assert set(L) == expect, name
         if "boundary" in L:
             assert L["boundary"].interior == "ignore"
+
+
+def test_thickness_clipping_keeps_every_band():
+    from warden.data.regions import clipped_shift
+    for width in (3, 6, 10, 30):
+        m = strip(width)
+        phi = signed_distance(m)
+        for d in (0, 4, 6, 8, 16):
+            t = inward_band(m, d, 2.0, phi, clip=True)
+            assert t.any() and not (t & ~m).any()
+            depth = -phi[phi < 0].min()
+            if depth >= d + 1:                                       # deep enough -> identical to unclipped
+                assert np.array_equal(t, inward_band(m, d, 2.0, phi))
+            assert clipped_shift(d, phi) <= d

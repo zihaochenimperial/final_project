@@ -35,6 +35,26 @@ Audit evidence behind each item is cited.
    the part; the eval-v1 random control was area-matched to the interior only).
 - Within-class FPR@95 (eval-v1) is kept as a diagnostic row (PLAN_v3 §14.2).
 
+## 4.3 Area-matched occlusion and AP under occlusion (ADR-018, draft pending sign-off)
+Purpose: separate "recognises the part" from "recognises the part's surroundings" (`D1-D5.md` D3).
+For every val (image, part) pair, three occluded versions of the image are scored; fill = the image's per-channel mean
+(in normalised space, as in D3). Area A = number of part pixels (φ < 0).
+| condition | region filled on a **present** pair | region filled on an **absent** pair |
+|---|---|---|
+| `occ_part` | the part mask M | a same-area blob (below) |
+| `occ_ring` | the adjacent ring {0 < φ ≤ r*}, r* the smallest radius (1-px steps) with ring area ≥ A, clipped to the image | a same-area blob |
+| `occ_random` | a same-area blob | a same-area blob |
+- **Same-area blob**: the part mask M (for absent pairs: the mask of a present instance of the same part, drawn
+  deterministically from val by hashing (image id, part)) translated to a position where ≤ 5 % of it overlaps M ∪ ring
+  and ≥ 95 % lies inside the image; up to 50 tries with a seeded generator keyed by (image id, part, condition); if none
+  is found the pair is reported as "no placement" and excluded from that condition, with the count reported.
+- Absent pairs are occluded too, so positives and negatives are compared under the same kind of image edit.
+- Report per condition and per part: AP (macro and per part), mean and paired change of the presence logit vs the clean
+  image, and the number of pairs. The Screening Gate primary rule uses **AP under `occ_ring`**; AP under `occ_part` and
+  `occ_random` and clean AP are secondary rows.
+- Golden tests: synthetic image whose presence score depends only on a known region; ring radius r* and area matching on
+  a disk and on a part touching the image border; determinism of the blob placement.
+
 ## 5. Classification dependence
 - Mean-ablate the selected part filters vs a control set matched in count and mean activation; report both accuracy (or
   logit) drops and their difference; **no ratio** when the control drop is ≈ 0.

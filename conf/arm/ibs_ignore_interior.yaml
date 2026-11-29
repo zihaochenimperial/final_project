@@ -4,4 +4,4 @@ concept_layer: true
 readout: concept
 region: true
 presence: true
-boundary: {loss: hed_bce, target: inward_band, shift_px: 4, width_px: 2, interior: ignore}
+boundary: {loss: hed_bce, target: inward_band, shift_px: 6, width_px: 2, clip: true, interior: ignore}

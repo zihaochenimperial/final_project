@@ -1,8 +1,9 @@
 # PLAN_v3 main method, single-variable: identical to arm b (same loss, weights, negatives) except the positive band
+# (grid {0,4,6,8} px with thickness clipping, ADR-019)
 # I_d = {-d - w/2 <= phi <= -d + w/2} ∩ M. d* is chosen at the Screening Gate; grid via arm.boundary.shift_px=<d>.
 name: ibs_shift
 concept_layer: true
 readout: concept
 region: true
 presence: true
-boundary: {loss: hed_bce, target: inward_band, shift_px: 4, width_px: 2}
+boundary: {loss: hed_bce, target: inward_band, shift_px: 6, width_px: 2, clip: true}
