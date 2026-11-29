@@ -21,6 +21,25 @@ export WARDEN_DATA_ROOT=/data/rival10/RIVAL10 && bash scripts/gpu_bootstrap.sh
 脚本会依次完成：安装依赖、下载 Box 上的 rival10.zip 并校验 sha256（`91d5ac02…79ad8`）、只读解压、校验 MANIFEST 与切分哈希、生成 PiDiNet 边缘缓存、跑全部测试。
 如果需要在服务器上用 Claude Code，还要装 `jq`（hook 依赖），并在仓库根目录启动。
 
+## 1b. 实测：本机 WSL2 + RTX 3070 Ti Laptop（8 GB），2026-11-29（试跑，不进结果）
+- 环境：Ubuntu 22.04 / WSL2，驱动 546.30（最高 CUDA 12.3），20 核 CPU，15 GB 内存。
+- **驱动 < 580 时**，PyPI 默认装的 torch（2.15+cu132）会 `CUDA False`。bootstrap 之后执行：
+  `uv pip install --python .venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cu121 --reinstall-package torch --reinstall-package torchvision`
+  （→ torch 2.5.1+cu121，torchvision 0.20.1+cu121；重跑 `pytest -q` 全绿）
+- bootstrap 耗时约 30 分钟，其中 PiDiNet 缓存（CPU，21098 张）约 25 分钟。
+- 试跑 `arm=a model=r18 seed=0 train.epochs=1`（263 步，batch 64，AMP）：
+
+| 项 | num_workers=4（默认） | num_workers=12 | num_workers=16 |
+|---|---|---|---|
+| 每步 | 0.40 s | 0.25 s | 0.23 s |
+| 每个 epoch（训练） | ≈106 s | ≈66 s | ≈60 s |
+| 启动（verify_data full + 校准）/ 结尾 val | 13 s / 13 s | 同左 | 同左 |
+| 峰值显存（nvidia-smi 整卡，空闲基线 1.1 GB） | 4.3 GB / 8 GB | — | — |
+| 30 epoch 一次 run（推算） | ≈53 min | ≈34 min | ≈30 min |
+
+- 默认 4 个 worker 时 GPU 利用率约 19%：瓶颈在 CPU 数据管线（mask/SDF/环带实时计算），不在显卡。
+- worker 数只测了 A 臂；B（边界环带）、C（边缘图读取）、P0（无辅助损失）的每步耗时以各自首个 run 为准。
+
 ## 2. 每次跑实验的固定格式
 ```bash
 .venv/bin/python scripts/train.py arm=<arm> model=<r18|r50> seed=<s> phase=<n> wandb.mode=online data.edge_dir=cache/pidinet/table5_80860ac267

@@ -74,7 +74,7 @@ class CFAR(nn.Module):
 
     @torch.no_grad()
     def _push(self, p, vals):
-        vals = vals.flatten()[-self.Q:]
+        vals = vals.flatten()[-self.Q:].to(self.queue.dtype)   # AMP on CUDA yields fp16
         n = vals.numel()
         idx = (self.ptr[p] + torch.arange(n, device=vals.device)) % self.Q
         self.queue[p, idx] = vals
