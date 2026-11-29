@@ -1,0 +1,69 @@
+{
+ "synthetic": {
+  "halfplane_exact": {
+   "SL": 0.0,
+   "SL_expected": 0.0,
+   "EIM": 1.0,
+   "EIM_expected": 1.0,
+   "PASS": true
+  },
+  "halfplane_uniform": {
+   "SL": 0.125,
+   "SL_expected": 0.125,
+   "PASS": true
+  },
+  "disk_r40_uniform": {
+   "SL": 0.561839000087405,
+   "SL_expected_continuous": 0.5614035087719298,
+   "note": "pixel disk vs continuous area; agreement within ~2% expected",
+   "PASS": true
+  },
+  "strip_4px_uniform": {
+   "SL": 0.8888888888888888,
+   "SL_expected": 0.8888888888888888,
+   "PASS": true
+  },
+  "disk_at_border_uniform": {
+   "SL": 0.5158384190642256,
+   "SL_expected_from_counts": 0.5158384190642256,
+   "note": "annulus truncated by the border; definition = counts inside the image",
+   "PASS": true
+  },
+  "halfplane_through_readout": {
+   "SL": 0.0,
+   "SL_expected": 0.0,
+   "why": "bilinear ramp ends at x=119.5 (cell centres 103.5/119.5); SL annulus starts at x=128 (phi>16)",
+   "EIM": 0.9821428571428571,
+   "EIM_expected": 0.9821428571428571,
+   "PASS": true
+  },
+  "arr": {
+   "value": 0.5,
+   "expected": 0.5,
+   "PASS": true
+  },
+  "lse_constant_map": {
+   "value": 2.5,
+   "expected": 2.5,
+   "PASS": true
+  },
+  "lse_single_peak": {
+   "value": 8.944376945495605,
+   "expected": 8.944377068153896,
+   "PASS": true
+  }
+ },
+ "sigma_up": {
+  "sigma_up_measured_px": 6.5383484153110105,
+  "sigma_up_theory_px": 6.531972647421809,
+  "note": "1-D marginal of a unit cell impulse through metrics.upsample_bilinear (= F.interpolate, align_corners=False)"
+ },
+ "normalisation": {
+  "readout": "metrics.readout divides by the per-image max (metrics.py:36-44); used only for spatial metrics",
+  "SL": "ratio E_O/(E_M+E_O) -> invariant to the per-image scale: not affected",
+  "presence_score": "LSE of raw Zbar (models/concept.py:67), never normalised: not affected",
+  "ARR / conformal score max_z": "max of raw Zbar (final.py:84,91), not of the normalised readout: not affected",
+  "pointing_game / MPPO": "argmax / ranking on readout: scale-invariant, not affected",
+  "verdict": "PASS - no metric takes a max after per-image max-normalisation"
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "reproduce_pilot_SL": {
+  "a0": {
+   "audit": 0.14799598341980003,
+   "pilot_json": 0.14799598341980003
+  },
+  "a1": {
+   "audit": 0.11221659357204114,
+   "pilot_json": 0.11221659357204111
+  },
+  "b0": {
+   "audit": 0.22527138251064904,
+   "pilot_json": 0.22527138251064902
+  },
+  "b1": {
+   "audit": 0.17091307016807705,
+   "pilot_json": 0.17091307016807705
+  },
+  "warden0": {
+   "audit": 0.1406423111718193,
+   "pilot_json": 0.1406423111718193
+  },
+  "warden1": {
+   "audit": 0.11425395732558928,
+   "pilot_json": 0.11425395732558928
+  }
+ },
+ "paired_B_minus_A": {
+  "seed0": {
+   "n_pairs": 3038,
+   "mean_dSL": 0.04789185552247546,
+   "median_dlog_E_O": 1.0978121706862416,
+   "median_dlog_E_M": 0.20102787345508366,
+   "median_dlog_E_G": 0.46899382578087545,
+   "share_pairs_E_O_up": 0.9437129690585911,
+   "share_pairs_E_M_down": 0.04608294930875576,
+   "mean_E_M_ratio": 1.2484945616420695,
+   "mean_E_O_ratio": 2.088284260876572,
+   "note": "energies of the eval readout (normalised by each image's peak); dlog = log(other/A) per (image, part)"
+  },
+  "seed1": {
+   "n_pairs": 2926,
+   "mean_dSL": 0.03341403838466916,
+   "median_dlog_E_O": 1.011582505274945,
+   "median_dlog_E_M": 0.17238068284909636,
+   "median_dlog_E_G": 0.40854109241809855,
+   "share_pairs_E_O_up": 0.9374572795625428,
+   "share_pairs_E_M_down": 0.07142857142857142,
+   "mean_E_M_ratio": 1.1985142061646088,
+   "mean_E_O_ratio": 1.9355933179845213,
+   "note": "energies of the eval readout (normalised by each image's peak); dlog = log(other/A) per (image, part)"
+  }
+ },
+ "paired_W_minus_A": {
+  "seed0": {
+   "n_pairs": 2978,
+   "mean_dSL": -0.0048096868664605314,
+   "median_dlog_E_O": 0.07697987404526163,
+   "median_dlog_E_M": 0.04186476035608644,
+   "median_dlog_E_G": 0.06960475757180973,
+   "share_pairs_E_O_up": 0.6057756883814641,
+   "share_pairs_E_M_down": 0.2635997313633311,
+   "mean_E_M_ratio": 1.0808700784121918,
+   "mean_E_O_ratio": 1.0019661802448434,
+   "note": "energies of the eval readout (normalised by each image's peak); dlog = log(other/A) per (image, part)"
+  },
+  "seed1": {
+   "n_pairs": 2893,
+   "mean_dSL": 0.0008506326861436019,
+   "median_dlog_E_O": 0.1444123582897614,
+   "median_dlog_E_M": 0.04914339420083458,
+   "median_dlog_E_G": 0.08758836756174215,
+   "share_pairs_E_O_up": 0.667818873142067,
+   "share_pairs_E_M_down": 0.19391634980988592,
+   "mean_E_M_ratio": 1.0944639175386692,
+   "mean_E_O_ratio": 1.1142155691383857,
+   "note": "energies of the eval readout (normalised by each image's peak); dlog = log(other/A) per (image, part)"
+  }
+ },
+ "per_area_mean": {
+  "a0": {
+   "M": 0.29426301150481504,
+   "G": 0.08375941036115145,
+   "O": 0.010080968187741192,
+   "F": 0.001829618148196274
+  },
+  "a1": {
+   "M": 0.2780453949064164,
+   "G": 0.07059721387803759,
+   "O": 0.006661853630697762,
+   "F": 0.0013149036987765432
+  },
+  "b0": {
+   "M": 0.3942349026977943,
+   "G": 0.14175384233149355,
+   "O": 0.022396606544145957,
+   "F": 0.0035536159169795196
+  },
+  "b1": {
+   "M": 0.35779361944791854,
+   "G": 0.1128475500017074,
+   "O": 0.014116927587906142,
+   "F": 0.0023952777520596306
+  },
+  "warden0": {
+   "M": 0.3075970520795483,
+   "G": 0.08732231318962583,
+   "O": 0.009663586870972804,
+   "F": 0.0017547211759709792
+  },
+  "warden1": {
+   "M": 0.29749710806924917,
+   "G": 0.07763430123415055,
+   "O": 0.007310768095118779,
+   "F": 0.0014353971402580907
+  }
+ }
+}
