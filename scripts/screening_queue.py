@@ -19,7 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-ARMS = ["a", "a_budget", "b", "b_ignore_interior", "c", "c_prime", "ibs_d0", "ibs_d4", "ibs_d6", "ibs_ignore_interior"]
+ARMS = ["a", "a_budget", "b", "b_ignore_interior", "c", "c_prime", "ibs_d0", "ibs_d4", "ibs_d6", "ibs_ignore_interior",
+        "ibs_d6_neg"]                                   # ADR-025 diagnostic arm
 SCALES = [1.0, 0.5, 2.0]
 SEEDS_FINAL = [1, 2]
 GPU_H_CAP = 45.0

@@ -170,6 +170,17 @@
 - 矩阵：a、a_budget、b、b_ignore_interior、c、c_prime、ibs_d0、ibs_d4、ibs_d6、ibs_ignore_interior（d = 6）；seed 0 上 s ∈ {0.5, 1, 2} 搜索，选择标准见 ADR-020；seeds 1、2 在选中档位。停止条件：存在 BCE ≥ 0.49、任何 run 失败 / NaN / 发散、本队列 GPU 累计 > 45 h。脚本 `scripts/screening_queue.py`。
 - 签字：________
 
+## ADR-025 · 2026-11-30 · Screening Gate 规则在出结果前修订；止损规则；新增 IBS(6)+外环负样本诊断臂
+- 状态：由聊天端 Claude 决定（用户 2026-11-29 称已授权其主导研究决策），**用户本人未签**。写入时没有任何 Screening run 完成（`results/runs/SCR_*.json` 为空），即在看到任何 Screening 结果之前定下。取代 ADR-018 中的 Go 主规则。
+- 理由：F1 探索版（`results/audit/precheck_F1_empirical.json`）显示向内移 6 px 约弥合 A–B 外漏差距的 45 %，没有部件能回到 A + 0.01；"SL ≤ A + 0.01"很可能注定不过，也不是真正关心的量。
+- Screening Gate Go 规则（d* = 按 ADR-020 选出档位后、SL 最低的 IBS 位移；所有量为开发 seed 0–2 的配对值）：
+  1. **主规则**：弥合比例 (SL_B − SL_IBS) / (SL_B − SL_A) ≥ 0.5（配对点估计），且 SL_B − SL_IBS 的配对 95 % CI 不含 0。
+  2. **识别条件**（不变，ADR-018）："外环被遮住"条件下 IBS 的 AP ≥ B 同条件 AP − 0.02（eval-v2）。
+  3. SL ≤ A + 0.01 降为参考读数。
+- **止损**：弥合比例 < 0.25，并且 F3 与 eval-v2 遮挡结果说不清剩余外漏的来源 → 论文停止追加投入，资源转向毕业论文。
+- **新增臂 `ibs_d6_neg`**：IBS(6，截断) + 外环负样本（16 < φ ≤ 32 px 上的负 BCE，即保护带以外的 SL 外环）。只作诊断：它直接压被评测的区域，并与 PPC 类做法重叠，不作为主方法。搜索档位与其他臂相同，3 个 seed；GPU 硬上限仍为 45 h。
+- 签字：________（用户本人）
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |

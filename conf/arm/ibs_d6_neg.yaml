@@ -1,0 +1,9 @@
+# ADR-025 diagnostic arm (not a main method; overlaps PPC-style negatives): inward band d = 6 px (clipped) +
+# negative BCE on the pixel annulus 16 < phi <= 32 (outside the guard band = the SL annulus)
+name: ibs_d6_neg
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: inward_band, shift_px: 6, width_px: 2, clip: true}
+annulus_neg: {enabled: true, g_px: 16, w_px: 16}
