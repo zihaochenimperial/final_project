@@ -1,0 +1,98 @@
+{
+ "n_part_instances": 3677,
+ "phi_values_of_positive_pixels": [
+  -1.0,
+  1.0
+ ],
+ "overall": {
+  "pos_phi_lt0": 0.4865803868899515,
+  "pos_phi_eq0": 0.0,
+  "pos_phi_gt0": 0.5134196131100486,
+  "neg_weight_share_M": 0.03245023898599306,
+  "beta_pos_weight": 0.9924433792885865,
+  "target_mass_in_cells_frac_ge_0.5": 0.3029034817042489
+ },
+ "per_part": {
+  "long-snout": {
+   "pos_phi_lt0": 0.48577193021282417,
+   "pos_phi_gt0": 0.5142280697871757,
+   "neg_weight_share_M": 0.03572727643469185,
+   "area_px": 1912.1024667931688,
+   "pos_px": 281.72865275142317,
+   "target_mass_in_cells_frac_ge_0.5": 0.3088501318529753,
+   "n": 527
+  },
+  "wings": {
+   "pos_phi_lt0": 0.49249464587175645,
+   "pos_phi_gt0": 0.5075053541282435,
+   "neg_weight_share_M": 0.06176302855875894,
+   "area_px": 3317.509186351706,
+   "pos_px": 536.0183727034121,
+   "target_mass_in_cells_frac_ge_0.5": 0.38550077719075937,
+   "n": 381
+  },
+  "wheels": {
+   "pos_phi_lt0": 0.48641370813433643,
+   "pos_phi_gt0": 0.5135862918656635,
+   "neg_weight_share_M": 0.03484721907845558,
+   "area_px": 1952.188376753507,
+   "pos_px": 461.59519038076155,
+   "target_mass_in_cells_frac_ge_0.5": 0.31023388566054194,
+   "n": 499
+  },
+  "text": {
+   "pos_phi_lt0": 0.48432444385451506,
+   "pos_phi_gt0": 0.5156755561454849,
+   "neg_weight_share_M": 0.0307092454891945,
+   "area_px": 1700.777251184834,
+   "pos_px": 384.9952606635071,
+   "target_mass_in_cells_frac_ge_0.5": 0.254945548150223,
+   "n": 422
+  },
+  "horns": {
+   "pos_phi_lt0": 0.49111746978972487,
+   "pos_phi_gt0": 0.5088825302102752,
+   "neg_weight_share_M": 0.022883759759301275,
+   "area_px": 1351.8853503184714,
+   "pos_px": 444.9299363057325,
+   "target_mass_in_cells_frac_ge_0.5": 0.2868443053318924,
+   "n": 157
+  },
+  "ears": {
+   "pos_phi_lt0": 0.48494028255305993,
+   "pos_phi_gt0": 0.5150597174469401,
+   "neg_weight_share_M": 0.030147002067008412,
+   "area_px": 1679.3761118170266,
+   "pos_px": 379.12579415501904,
+   "target_mass_in_cells_frac_ge_0.5": 0.3020457954928047,
+   "n": 787
+  },
+  "colored-eyes": {
+   "pos_phi_lt0": 0.4799856270414447,
+   "pos_phi_gt0": 0.5200143729585552,
+   "neg_weight_share_M": 0.011885747985333888,
+   "area_px": 698.7992125984252,
+   "pos_px": 220.1535433070866,
+   "target_mass_in_cells_frac_ge_0.5": 0.23291273328730314,
+   "n": 254
+  },
+  "tail": {
+   "pos_phi_lt0": 0.48814614218170305,
+   "pos_phi_gt0": 0.511853857818297,
+   "neg_weight_share_M": 0.02049008651305247,
+   "area_px": 1169.6745182012849,
+   "pos_px": 308.0256959314775,
+   "target_mass_in_cells_frac_ge_0.5": 0.2976489803810151,
+   "n": 467
+  },
+  "mane": {
+   "pos_phi_lt0": 0.4905705838021174,
+   "pos_phi_gt0": 0.5094294161978826,
+   "neg_weight_share_M": 0.03664035504984184,
+   "area_px": 2029.983606557377,
+   "pos_px": 440.89617486338796,
+   "target_mass_in_cells_frac_ge_0.5": 0.33243743870747505,
+   "n": 183
+  }
+ }
+}

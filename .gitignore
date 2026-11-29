@@ -22,3 +22,5 @@ __pycache__/
 results/audit/part_instances.csv
 results/smoke/
 results/search/trials/
+docs/audit/figs_local/
+results/audit/local/
