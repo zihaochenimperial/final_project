@@ -70,3 +70,48 @@ run** because it changes every arm.
    `results/audit/local/absence_blind/index.html` on this computer).
 4. Paste ANCHOR §1 (advisor's original text); upload PREREG at tag `prereg-v1` to OSF.
 5. Any test-set access (`scripts/final_eval.py`).
+
+## 8. "Worth doing?" checks before Screening (chat-side request, 2026-11-29) — **stopped at F1/F2 per the rule**
+Rule given: stop and report if F1 share < 50 % or F2 retention < 60 %; F3 only recorded. Inference / geometry only.
+
+### F1 — predicted leakage ceiling: **the predictor fails its own validation → not evaluable**
+Method as requested (`scripts/audit/precheck_f1f2.py`, `results/audit/precheck_F1.json`): Gaussian kernel with the
+per-part σ_b fitted on the region-only pilot models (D1), rasterised targets convolved with it, eval-v1 SL. Validation
+without any fitting — predict the region-only arm's own SL from "mask ⊗ kernel":
+| part | σ_b (px) | predicted SL | measured SL |
+|---|---|---|---|
+| long-snout | 11.0 | 0.208 | 0.079 |
+| wings | 7.5 | 0.019 | 0.139 |
+| wheels | 4.6 | 0.000 | 0.054 |
+| text | 5.8 | 0.006 | 0.170 |
+| horns | 3.4 | 0.000 | 0.095 |
+| ears | 5.5 | 0.003 | 0.081 |
+| colored-eyes | 6.1 | 0.010 | 0.086 |
+| tail | 7.0 | 0.029 | 0.276 |
+| mane | 8.6 | 0.058 | 0.190 |
+Mean absolute error 0.12, rank correlation 0.33; 8 of 9 parts are under-predicted 5–25×. Fitting the boundary-band
+weight to reproduce the part-boundary arm's SL saturates at the upper bound (ρ = 100) without reaching it.
+**Reading:** blur of the supervised target explains *where the response edge sits* (D1: +3–4 px, predicted +3.4) but not
+*how much response lies 16–32 px outside*: the measured leakage is dominated by a broad, low-level response that the
+target-⊗-kernel model does not contain (D1 fits show a non-zero floor; D3 showed the models use the surroundings).
+The computed "share of parts with predicted SL(d) ≤ A + 0.01" (89 % at every d ≥ 4) is therefore **not a valid
+estimate** and must not be used. Possible next step (not done, needs a decision): replace the Gaussian with the
+empirical radial response of the region-only models (it includes the tail) — but that predictor is fitted on the same
+data it would be checked against, so it can only rank shifts, not certify the ceiling.
+
+### F2 — coverage: **passes at d ≤ 6, fails at d = 8**
+`results/audit/precheck_F2.json`. Share whose band stays at the intended shift (not clipped):
+| d | instances | images (all present parts kept) | parts with a majority kept |
+|---|---|---|---|
+| 0 | 100 % | 100 % | 9 / 9 |
+| 4 | 87 % | 82 % | 9 / 9 |
+| 6 | **71 %** | **61 %** | 9 / 9 |
+| 8 | **57 %** | **47 %** | 5 / 9 (text, horns, colored-eyes, tail lost) |
+Median part thickness (max inside distance): horns 7.0, text 8.0, colored-eyes 8.4, tail 8.5, mane 9.0, ears 9.5,
+long-snout 11.7, wheels 13.0, wings 15.3 px. Against the 60 % rule: d = 6 passes (instances 71 %, images 61 % — just), d = 8 fails.
+
+### F3 — not run (stop rule). Ready to run on request (≈ 20–30 min GPU, inference only).
+
+### Pending after Screening
+Paired-difference SD across development seeds and the minimum detectable effect with 5 confirmation seeds — to be
+reported once Screening results exist.

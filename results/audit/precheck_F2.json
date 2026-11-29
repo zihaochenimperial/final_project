@@ -1,0 +1,174 @@
+{
+ "per_part": {
+  "long-snout": {
+   "n": 527,
+   "depth_q10": 5.0,
+   "depth_q25": 7.280109889280518,
+   "depth_q50": 11.704699910719626,
+   "depth_q75": 20.0,
+   "depth_q90": 31.97185437040455,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.9108159392789373,
+   "kept_share_d6": 0.7969639468690702,
+   "kept_share_d8": 0.6641366223908919
+  },
+  "wings": {
+   "n": 381,
+   "depth_q10": 6.4031242374328485,
+   "depth_q25": 10.0,
+   "depth_q50": 15.264337522473747,
+   "depth_q75": 21.095023109728988,
+   "depth_q90": 28.442925306655784,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.9553805774278216,
+   "kept_share_d6": 0.8871391076115486,
+   "kept_share_d8": 0.7900262467191601
+  },
+  "wheels": {
+   "n": 499,
+   "depth_q10": 5.0990195135927845,
+   "depth_q25": 8.06225774829855,
+   "depth_q50": 13.038404810405298,
+   "depth_q75": 17.72004514666935,
+   "depth_q90": 21.3822335729521,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.9378757515030061,
+   "kept_share_d6": 0.8136272545090181,
+   "kept_share_d8": 0.7154308617234469
+  },
+  "text": {
+   "n": 422,
+   "depth_q10": 3.1622776601683795,
+   "depth_q25": 5.0,
+   "depth_q50": 8.0,
+   "depth_q75": 12.083045973594572,
+   "depth_q90": 23.0,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.8033175355450237,
+   "kept_share_d6": 0.566350710900474,
+   "kept_share_d8": 0.4218009478672986
+  },
+  "horns": {
+   "n": 157,
+   "depth_q10": 3.1622776601683795,
+   "depth_q25": 4.47213595499958,
+   "depth_q50": 7.0,
+   "depth_q75": 9.486832980505138,
+   "depth_q90": 13.0,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.7261146496815286,
+   "kept_share_d6": 0.5222929936305732,
+   "kept_share_d8": 0.28662420382165604
+  },
+  "ears": {
+   "n": 787,
+   "depth_q10": 4.123105625617661,
+   "depth_q25": 6.0,
+   "depth_q50": 9.486832980505138,
+   "depth_q75": 16.492422502470642,
+   "depth_q90": 22.40528988669643,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.8602287166454892,
+   "kept_share_d6": 0.6810673443456162,
+   "kept_share_d8": 0.5463786531130876
+  },
+  "colored-eyes": {
+   "n": 254,
+   "depth_q10": 4.311489267483373,
+   "depth_q25": 5.830951894845301,
+   "depth_q50": 8.395107498276426,
+   "depth_q75": 11.40175425099138,
+   "depth_q90": 15.162082348209475,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.8937007874015748,
+   "kept_share_d6": 0.6259842519685039,
+   "kept_share_d8": 0.4566929133858268
+  },
+  "tail": {
+   "n": 467,
+   "depth_q10": 3.4282418293457457,
+   "depth_q25": 5.0,
+   "depth_q50": 8.48528137423857,
+   "depth_q75": 12.165525060596439,
+   "depth_q90": 17.0,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.8008565310492506,
+   "kept_share_d6": 0.6188436830835118,
+   "kept_share_d8": 0.47751605995717344
+  },
+  "mane": {
+   "n": 183,
+   "depth_q10": 5.0,
+   "depth_q25": 7.0,
+   "depth_q50": 9.0,
+   "depth_q75": 14.541322061754876,
+   "depth_q90": 20.980767242639875,
+   "kept_share_d0": 1.0,
+   "kept_share_d4": 0.9016393442622951,
+   "kept_share_d6": 0.7595628415300546,
+   "kept_share_d8": 0.5191256830601093
+  }
+ },
+ "per_d": {
+  "0": {
+   "instances_kept": 1.0,
+   "images_all_parts_kept": 1.0,
+   "parts_with_majority_kept": 1.0,
+   "parts_with_majority_kept_list": [
+    "long-snout",
+    "wings",
+    "wheels",
+    "text",
+    "horns",
+    "ears",
+    "colored-eyes",
+    "tail",
+    "mane"
+   ]
+  },
+  "4": {
+   "instances_kept": 0.8724503671471309,
+   "images_all_parts_kept": 0.8159041394335512,
+   "parts_with_majority_kept": 1.0,
+   "parts_with_majority_kept_list": [
+    "long-snout",
+    "wings",
+    "wheels",
+    "text",
+    "horns",
+    "ears",
+    "colored-eyes",
+    "tail",
+    "mane"
+   ]
+  },
+  "6": {
+   "instances_kept": 0.7092738645635028,
+   "images_all_parts_kept": 0.6089324618736384,
+   "parts_with_majority_kept": 1.0,
+   "parts_with_majority_kept_list": [
+    "long-snout",
+    "wings",
+    "wheels",
+    "text",
+    "horns",
+    "ears",
+    "colored-eyes",
+    "tail",
+    "mane"
+   ]
+  },
+  "8": {
+   "instances_kept": 0.569757954854501,
+   "images_all_parts_kept": 0.47058823529411764,
+   "parts_with_majority_kept": 0.5555555555555556,
+   "parts_with_majority_kept_list": [
+    "long-snout",
+    "wings",
+    "wheels",
+    "ears",
+    "mane"
+   ]
+  }
+ }
+}
