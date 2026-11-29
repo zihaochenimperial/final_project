@@ -8,7 +8,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = ROOT / ".claude/hooks/protect-paths.sh"
-SKILL_HOOK = ROOT / ".claude/hooks/block-skills.sh"
 CTX = ROOT / ".claude/hooks/session-context.sh"
 
 pytestmark = pytest.mark.skipif(shutil.which("jq") is None, reason="hook needs jq")
@@ -74,14 +73,6 @@ def test_relative_path_input(proj):
     r = subprocess.run([str(HOOK)], input=payload, text=True, capture_output=True,
                        env={"CLAUDE_PROJECT_DIR": str(proj), "PATH": "/usr/bin:/bin"})
     assert r.returncode == 2
-
-
-def test_fate_research_skill_blocked():
-    def go(skill):
-        return subprocess.run([str(SKILL_HOOK)], input=json.dumps({"tool_input": {"skill": skill}}),
-                              text=True, capture_output=True).returncode
-    assert go("fate-research:fate-idea") == 2
-    assert go("fairness-check") == 0
 
 
 def test_session_context(proj):

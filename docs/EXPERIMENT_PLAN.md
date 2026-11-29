@@ -1,7 +1,7 @@
 # WARDEN 完整实验计划 · 定稿 v3
 
 > RIVAL10 部件边界监督 · 2026-11-28 · 锚点：`ANCHOR.md` v1
-> 本文合并了三份材料：v1 实验计划（FATE）、v2 更新节、权威总报告。三者冲突时按以下优先级裁决：**v2 更新节 > 总报告 > v1**。每条裁决都记在附录 A，对应 `DECISIONS.md` 的 ADR-005。
+> 本文合并了三份材料：v1 实验计划、v2 更新节、权威总报告。三者冲突时按以下优先级裁决：**v2 更新节 > 总报告 > v1**。每条裁决都记在附录 A，对应 `DECISIONS.md` 的 ADR-005。
 > 方法名：WARDEN（Whitened Annulus Rejection Detector with Error-bounded Null），2026-11-28 由 SurroundNP 改名（ADR-006），代码包 `warden`。
 > 本文是仓库里唯一的完整计划。`PLAN.md` 只记录当前阶段和下一步；`PREREG.md` 冻结后，以 PREREG 为准。
 
@@ -346,7 +346,7 @@ final_project/                    (= warden)
 | OSF | PREREG 时间戳 | — |
 
 **强制层**：
-- PreToolUse hook `protect-paths.sh` 拦截对受保护路径的 Edit/Write。另有一个 Skill matcher，在本仓库拦截 `fate-research:*` skill，防止两个项目串源。
+- PreToolUse hook `protect-paths.sh` 拦截对受保护路径的 Edit/Write。
 - SessionStart hook `session-context.sh` 在启动和压缩后重新注入三样东西：ANCHOR 硬约束、PLAN 当前阶段与门槛、`git log --oneline -5`。
 - `permissions.deny` 禁止运行 final_eval.py。
 - hook 拦不住 Bash 里的 sed 或重定向，所以受保护文件同时 `chmod a-w`（`scripts/freeze.sh`），并由 CI 校验哈希。
@@ -402,7 +402,7 @@ final_project/                    (= warden)
 | 6 | 子智能体记忆 | `.claude/agent-memory/<名字>/MEMORY.md`（进 git） | 看过的论文、反复出现的问题 |
 | 7 | claude.ai Project | final project | ANCHOR 副本、计划索引、周报 |
 
-ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart hook 注入。每周五在会话里运行 /memory 审一次自动记忆。无人值守的集群任务可以设 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。本仓库里 `fate-research` 插件的 skill 由 hook 拦截；它的七阶段结构可以照搬，做成本项目的 warden-research 插件。
+ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart hook 注入。每周五在会话里运行 /memory 审一次自动记忆。无人值守的集群任务可以设 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。可以按文献、idea、baseline、实验、分析、审稿、写作七个阶段，做一个本项目专用的 warden-research 插件。
 
 ---
 
@@ -490,7 +490,6 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 - ✅ `.claude/agents/` 下的 8 个定义
 - ✅ fairness-check、metric-audit、prereg-guard、drift-check、lit-scout、idea-card 初版
 - ✅ CLAUDE.md < 200 行 ⬜ 用 /context 确认已加载
-- ✅ 本仓库通过 hook 拦截 fate-research skill ⬜ 如需彻底停用，到插件设置中关闭
 - ⬜ ResearchRabbit 四个 collection 与 Zotero 同步；✅ NOVELTY_LOG 第一条记录
 
 **签字**
@@ -502,7 +501,7 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 
 | 冲突点 | v1 | 总报告 / v2 | 定稿 |
 |---|---|---|---|
-| 方法名 | FATE | SurroundNP | WARDEN（ADR-006） |
+| 方法名 | 旧工作名 | SurroundNP | WARDEN（ADR-006） |
 | 主骨干 / stride | R18 主；按 s_p 挂 layer3/4 | R50 主；统一 stride 16 | R50 主、R18 快速迭代；统一 stride 16；分层挂载改为消融 |
 | 环带 | r = ρ·stride，无 guard | guard band g ≥ 1 | O = dil(M, g+r) \ dil(M, g)，默认 g = r = 1 格 |
 | 部件数 / 通道 | 6–8 个部件，K_f 未定 | 11 × 4 + 468 = 512 | 总通道 512；P 由审计决定；K_f = 512 − 4P |
@@ -516,10 +515,9 @@ ANCHOR 全文不通过 @ 导入（会占上下文），硬约束由 SessionStart
 | pointing 容差 | 8 px | 15 px | 15 px（pointing game 的标准设置） |
 | BF 容差 | d | 2 px | 2 px |
 | 效应量 | Cliff's δ | 配对 Cohen's d | 图像级 Cliff's δ + seed 级 Cohen's d |
-| 指标代码目录 | src/fate/metrics | src/warden/eval（冻结） | src/warden/eval |
+| 指标代码目录 | src/<旧名>/metrics | src/warden/eval（冻结） | src/warden/eval |
 | B 类保底 | AAAI 2028 / TMM | Pattern Recognition / ICASSP 2028 | A 类被拒后转 AAAI / ICLR / TIP / TMM；B 类保底为 ICASSP 2028 短文 / Pattern Recognition |
 | 冻结 hook 时机 | — | 一律拦截 | 按 tag 触发（ADR-004） |
-| 停用 fate-research | 建议停用 | 停用 | 用 Skill hook 在本仓库拦截 |
 
 ## 附录 B：待核实事项
 

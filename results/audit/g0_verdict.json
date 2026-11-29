@@ -1,0 +1,134 @@
+{
+ "alpha": 0.05,
+ "n_min": 19,
+ "n_pass": 9,
+ "parts": {
+  "long-snout": {
+   "median_s": 1.795175827043134,
+   "calib_absent_same_class": 126,
+   "n_present_train": 4122,
+   "median_q": 0.8697585838458621,
+   "pass": true,
+   "groups": [
+    "dog",
+    "equine",
+    "deer"
+   ]
+  },
+  "wings": {
+   "median_s": 2.981715110469141,
+   "calib_absent_same_class": 43,
+   "n_present_train": 3033,
+   "median_q": 0.8974736739386843,
+   "pass": true,
+   "groups": [
+    "plane",
+    "bird"
+   ]
+  },
+  "wheels": {
+   "median_s": 2.5731486062798625,
+   "calib_absent_same_class": 102,
+   "n_present_train": 4125,
+   "median_q": 0.8678174314058238,
+   "pass": true,
+   "groups": [
+    "truck",
+    "car",
+    "plane"
+   ]
+  },
+  "text": {
+   "median_s": 1.5290160944473687,
+   "calib_absent_same_class": 391,
+   "n_present_train": 3422,
+   "median_q": 0.7901645890312833,
+   "pass": true,
+   "groups": [
+    "truck",
+    "car",
+    "plane",
+    "ship"
+   ]
+  },
+  "horns": {
+   "median_s": 1.888493116217266,
+   "calib_absent_same_class": 45,
+   "n_present_train": 1273,
+   "median_q": 0.7977844676946473,
+   "pass": true,
+   "groups": [
+    "deer"
+   ]
+  },
+  "floppy-ears": {
+   "median_s": 2.6685377550261493,
+   "calib_absent_same_class": 12,
+   "n_present_train": 1623,
+   "median_q": 0.8784490559709155,
+   "pass": false,
+   "groups": [
+    "dog"
+   ]
+  },
+  "ears": {
+   "median_s": 1.84718951261179,
+   "calib_absent_same_class": 56,
+   "n_present_train": 6400,
+   "median_q": 0.8329994080152229,
+   "pass": true,
+   "groups": [
+    "cat",
+    "dog",
+    "equine",
+    "deer"
+   ]
+  },
+  "colored-eyes": {
+   "median_s": 1.3199195051214296,
+   "calib_absent_same_class": 377,
+   "n_present_train": 2067,
+   "median_q": 0.8028188026648009,
+   "pass": true,
+   "groups": [
+    "cat",
+    "dog",
+    "frog"
+   ]
+  },
+  "tail": {
+   "median_s": 1.7252717177302825,
+   "calib_absent_same_class": 632,
+   "n_present_train": 3522,
+   "median_q": 0.8375037854175789,
+   "pass": true,
+   "groups": [
+    "cat",
+    "dog",
+    "equine",
+    "deer",
+    "bird"
+   ]
+  },
+  "mane": {
+   "median_s": 2.251301665001308,
+   "calib_absent_same_class": 52,
+   "n_present_train": 1420,
+   "median_q": 0.8598261335853613,
+   "pass": true,
+   "groups": [
+    "equine"
+   ]
+  },
+  "beak": {
+   "median_s": 0.82915619758885,
+   "calib_absent_same_class": 10,
+   "n_present_train": 1645,
+   "median_q": 0.754413235358059,
+   "pass": false,
+   "groups": [
+    "bird"
+   ]
+  }
+ }
+}

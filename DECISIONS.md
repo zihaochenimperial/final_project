@@ -3,11 +3,11 @@
 > 格式：编号 / 日期 / 背景 / 选项 / 决定 / 后果 / 证据。只追加；推翻旧决定要写新 ADR 并引用旧编号。
 > 门槛签字也写在这里（"G0 通过，签字：___"）。
 
-## ADR-001 · 2026-11-28 · 方法改名 FATE → SurroundNP
-- 背景：FATE 与 WeBank 联邦学习框架、AAAI 2025 FATE、arXiv 2606.17334 / 2504.09828，以及负责任 AI 的 FATE 缩写重名；账户中 fate-research 插件属于另一个项目（MuSc/CorrCLIP）。
+## ADR-001 · 2026-11-28 · 方法命名
+- 背景：早期工作名与多个已有框架、方法和通用缩写重名，需要换一个不冲突的名字。
 - 选项：SurroundNP / ANNULUS / CFAR-Part。
 - 决定：主名 SurroundNP（Surround Neyman–Pearson supervision），代码包名 `snp`；备选 ANNULUS。
-- 后果：投稿前在 GitHub/Scholar 终检重名；本仓库用 hook 拦截 fate-research skill。
+- 后果：投稿前在 GitHub/Scholar 终检重名。（已由 ADR-006 改为 WARDEN。）
 - 证据：总报告 §9.3。
 
 ## ADR-002 · 2026-11-28 · 新增对照 D3 = PPC-port
@@ -46,6 +46,11 @@
 - 决定：开发分支提交后直接合并到 `main` 并推送，不开 PR。CI 原本在 PR 上跑的四项检查，改为合并前在本地执行（pytest、fairness-check、manifest 校验、prereg-guard）；push 到 main 时 CI 仍会运行。
 - 后果：取代 EXPERIMENT_PLAN §13 中"main 只经 PR 合并"的设计。如果以后开启 main 分支保护并要求 PR，直接推送会被拒绝，届时需要再写 ADR 二选一。
 - 证据：用户指令（本会话）。
+
+## ADR-008 · 2026-11-29 · 统一名称为 WARDEN，清除旧工作名
+- 决定（用户指令）：仓库里不再出现旧工作名，所有文档、代码、配置统一使用 WARDEN。为此改写了 ADR-001 的措辞，删除了拦截旧插件 skill 的 hook 及对应测试，计划附录中的旧名换成"旧工作名"。
+- 后果：git 历史中的旧提交仍保留原文（不改写 main 的历史）。账户里的旧插件需要人工在 claude.ai 删除，仓库不再对它做拦截。
+- 证据：本次提交。
 
 <!-- 门槛签字区 -->
 ## 门槛签字

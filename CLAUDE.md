@@ -13,7 +13,6 @@
 - 不改 `ANCHOR.md`、`data/MANIFEST*`、`logs/TEST_ACCESS.log`。
 - tag `prereg-v1` 之后不改 `PREREG.md`、`splits/`；tag `eval-v1.0` 之后，没有 `.unlock/EVAL` 不改 `src/warden/eval/`、`conf/eval/`、`tests/golden/`。
 - 不运行 `scripts/final_eval.py`（只有人能读测试集）。其他代码读到 test id 必须报错。
-- 不使用 `fate-research:*` skill（那是另一个项目）。
 - 被 hook 拦下时：不要绕过（不用 sed/重定向改受保护文件），写进 `handoff/` 等人工处理。
 
 ## 实验规则
