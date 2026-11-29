@@ -72,6 +72,17 @@ and the surroundings further out (context evidence). Three more conditions split
 - Report per arm and condition: AP, the paired logit change vs clean, the same for the control, and the number of pairs
   ("no placement" / "no donor" counted).
 
+### Summary: every occlusion condition and its control
+| condition | edited region | control |
+|---|---|---|
+| `occ_part` (§4.3) | the part M | `occ_part_rand`: M translated to a random position (same area) |
+| `occ_ring` (§4.3) | adjacent ring {0 < φ ≤ r*}, area ≈ A | `occ_ring_rand`: that ring translated to a random position (same area) |
+| `occ_random` (§4.3) | a same-area blob away from the part | — (it is itself the generic same-area control) |
+| (a) `occ_near` (§4.4) | near ring {0 < φ ≤ g} | `occ_near_rand`: near ring translated, same area |
+| (b) `occ_far` (§4.4) | far ring {g < φ ≤ r_b}, area ≈ A | `occ_far_rand`: far ring translated, same area |
+| (c) `ctx_swap` (§4.4) | all of φ > 0 replaced from a same-class, part-absent donor | `ctx_swap_ctrl`: same compositing from a same-class, part-present donor with its part (dilated by g) mean-filled — a same-area random control is impossible because the edited region is the whole complement of the part |
+Placement rules, absent-pair handling, determinism and reporting are as in §4.3/§4.4; AP is reported for every row.
+
 ### Reading rule (written before any result)
 Let gain(x) = AP_B(x) − AP_A(x) under condition x (B = part-boundary arm, A = region-only), and gain_ctrl(x) the same under
 x's control. The share of the boundary arm's recognition gain lost under x is

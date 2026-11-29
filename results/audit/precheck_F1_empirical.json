@@ -1,0 +1,103 @@
+{
+ "note": "EXPLORATORY ranking only; pilot models before the presence-head fix",
+ "per_part": {
+  "long-snout": {
+   "measured_A": 0.07943106335870462,
+   "measured_B": 0.12285171678951934,
+   "model_A": 0.14642260949282604,
+   "model_B_d0_check": 0.2138936069907416,
+   "model_ibs_d0": 0.2138936069907416,
+   "model_ibs_d4": 0.19306097390455126,
+   "model_ibs_d6": 0.18792316064356582
+  },
+  "wings": {
+   "measured_A": 0.1391481351742863,
+   "measured_B": 0.18146173804254,
+   "model_A": 0.21113584730365081,
+   "model_B_d0_check": 0.24825283407376608,
+   "model_ibs_d0": 0.24825283407376608,
+   "model_ibs_d4": 0.23023200014510728,
+   "model_ibs_d6": 0.22480194313682292
+  },
+  "wheels": {
+   "measured_A": 0.05400216483702546,
+   "measured_B": 0.09672118642345473,
+   "model_A": 0.05718132958266881,
+   "model_B_d0_check": 0.1031408394693438,
+   "model_ibs_d0": 0.1031408394693438,
+   "model_ibs_d4": 0.08426403176617647,
+   "model_ibs_d6": 0.08155676569763459
+  },
+  "text": {
+   "measured_A": 0.17037148149980386,
+   "measured_B": 0.36069052716254413,
+   "model_A": 0.22361001582027118,
+   "model_B_d0_check": 0.42776298667221396,
+   "model_ibs_d0": 0.42776298667221396,
+   "model_ibs_d4": 0.38565830442824767,
+   "model_ibs_d6": 0.37560223268272236
+  },
+  "horns": {
+   "measured_A": 0.09506201118209862,
+   "measured_B": 0.1487444843359829,
+   "model_A": 0.1221339021176451,
+   "model_B_d0_check": 0.18613616388938922,
+   "model_ibs_d0": 0.18613616388938922,
+   "model_ibs_d4": 0.15277246242965897,
+   "model_ibs_d6": 0.14884549881883974
+  },
+  "ears": {
+   "measured_A": 0.0811184273939492,
+   "measured_B": 0.1370514301161486,
+   "model_A": 0.13968679738928708,
+   "model_B_d0_check": 0.2051728641708161,
+   "model_ibs_d0": 0.2051728641708161,
+   "model_ibs_d4": 0.17644754831478615,
+   "model_ibs_d6": 0.17161700545525915
+  },
+  "colored-eyes": {
+   "measured_A": 0.0859024763497217,
+   "measured_B": 0.11696338365611289,
+   "model_A": 0.13202744886509474,
+   "model_B_d0_check": 0.1626294272845334,
+   "model_ibs_d0": 0.1626294272845334,
+   "model_ibs_d4": 0.13261172097487797,
+   "model_ibs_d6": 0.12884122873747703
+  },
+  "tail": {
+   "measured_A": 0.27553098004985155,
+   "measured_B": 0.3584799845951755,
+   "model_A": 0.3647036750560054,
+   "model_B_d0_check": 0.42692780899415816,
+   "model_ibs_d0": 0.42692780899415816,
+   "model_ibs_d4": 0.4015802257488561,
+   "model_ibs_d6": 0.3958247247027437
+  },
+  "mane": {
+   "measured_A": 0.19038985661784402,
+   "measured_B": 0.2598655859327893,
+   "model_A": 0.22676864264504792,
+   "model_B_d0_check": 0.3043864758080564,
+   "model_ibs_d0": 0.3043864758080564,
+   "model_ibs_d4": 0.2717994766606745,
+   "model_ibs_d6": 0.26280466456008683
+  }
+ },
+ "summary": {
+  "check_mean_abs_err_A": 0.05030151908991242,
+  "check_mean_abs_err_B": 0.05505255225541681,
+  "macro_model_ibs_d0": 0.25314477859477985,
+  "macro_model_ibs_d4": 0.2253807493747707,
+  "macro_model_ibs_d6": 0.21975746938168358,
+  "macro_measured_A": 0.1301062884959206,
+  "macro_measured_B": 0.19809222633936305,
+  "share_parts_model_ibs_d0_le_A_plus_0.01": 0.0,
+  "share_parts_model_ibs_d4_le_A_plus_0.01": 0.0,
+  "share_parts_model_ibs_d6_le_A_plus_0.01": 0.0,
+  "ranking_by_macro_SL": [
+   6,
+   4,
+   0
+  ]
+ }
+}
