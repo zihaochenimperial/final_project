@@ -109,3 +109,27 @@ def test_search_resumes(tmp_path, monkeypatch):
     calls.clear()
     m.main(args, run_fn=fake)                                        # already complete -> nothing runs
     assert calls == []
+
+
+def test_epoch_data_depends_only_on_seed_and_epoch():
+    """Pilot audit (D0_fairness): with persistent workers a resumed run saw a different sample order.
+    Now each epoch's order + worker seeds come from a generator re-seeded with (seed, epoch)."""
+    import torch
+    from torch.utils.data import DataLoader, TensorDataset
+
+    from warden.engine import epoch_seed
+
+    ds = TensorDataset(torch.arange(64))
+
+    def epoch_batches(dl, seed, epoch):
+        dl.generator.manual_seed(epoch_seed(seed, epoch))
+        return [b[0].tolist() for b in dl]
+
+    kw = dict(batch_size=8, shuffle=True, drop_last=True, num_workers=2, persistent_workers=False)
+    dl = DataLoader(ds, generator=torch.Generator(), **kw)
+    uninterrupted = [epoch_batches(dl, 0, e) for e in range(3)]
+    fresh = DataLoader(ds, generator=torch.Generator(), **kw)                 # resumed process, new loader
+    torch.manual_seed(12345)                                                   # global RNG state irrelevant
+    assert epoch_batches(fresh, 0, 2) == uninterrupted[2]
+    assert uninterrupted[1] != uninterrupted[2]                                # epochs still reshuffle
+    assert epoch_batches(fresh, 1, 2) != uninterrupted[2]                      # seeds differ

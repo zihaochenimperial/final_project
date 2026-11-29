@@ -65,9 +65,18 @@ def make_loaders(cfg, splits, parts, groups):
     if d.get("limit_val"):
         va = Subset(va, range(min(d["limit_val"], len(va))))
     nw = d.get("num_workers", 4)
-    kw = dict(num_workers=nw, persistent_workers=nw > 0, collate_fn=_collate)
-    return (DataLoader(tr, batch_size=cfg["train"]["batch_size"], shuffle=True, drop_last=True, **kw),
+    # The train loader owns a generator that is re-seeded from (seed, epoch) at the start of every epoch and
+    # its workers are re-created each epoch, so sample order and augmentation of epoch e depend only on
+    # (seed, e): a run resumed at an epoch boundary sees exactly the data an uninterrupted run would, and arms
+    # with the same seed see the same data (paired design). See docs/audit/D0_fairness.md.
+    kw = dict(num_workers=nw, persistent_workers=False, collate_fn=_collate)
+    return (DataLoader(tr, batch_size=cfg["train"]["batch_size"], shuffle=True, drop_last=True,
+                       generator=torch.Generator(), **kw),
             DataLoader(va, batch_size=cfg["train"]["batch_size"], shuffle=False, **kw))
+
+
+def epoch_seed(seed: int, epoch: int) -> int:
+    return int.from_bytes(hashlib.sha256(f"warden-data:{seed}:{epoch}".encode()).digest()[:8], "little")
 
 
 def _collate(items):
@@ -216,6 +225,7 @@ def run(cfg: dict) -> dict:
     done = step >= steps
     while not done:
         t_ep = time.time()
+        train_loader.generator.manual_seed(epoch_seed(cfg["seed"], epoch))
         if dev.type == "cuda":
             torch.cuda.reset_peak_memory_stats(dev)
         for batch in train_loader:
