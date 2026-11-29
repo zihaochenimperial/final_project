@@ -55,6 +55,33 @@ For every val (image, part) pair, three occluded versions of the image are score
 - Golden tests: synthetic image whose presence score depends only on a known region; ring radius r* and area matching on
   a disk and on a part touching the image border; determinism of the blob placement.
 
+## 4.4 Separating contour/shape evidence from context evidence (chat-side refinement, 2026-11-29; spec only)
+`occ_ring` (§4.3) removes two things at once: the light/dark contrast at the part's own edge (contour/shape evidence)
+and the surroundings further out (context evidence). Three more conditions split them. g = 16 px (the eval-v1 guard).
+| condition | edited region (present pair) | matched control (same pair, same edit type) |
+|---|---|---|
+| (a) `occ_near` | near ring {0 < φ ≤ g}: the edge zone only; part and far surroundings untouched | the near ring translated to a random position (≤ 5 % overlap with M ∪ {φ ≤ g + w_b}, ≥ 95 % in frame), same area, mean fill |
+| (b) `occ_far` | far ring {g < φ ≤ r_b}, r_b the smallest radius with area ≥ A; near ring and part untouched | the far ring translated to a random position, same rules, same area |
+| (c) `ctx_swap` | every pixel with φ > 0 replaced by the same pixel of a **donor**: a val image of the same class in which this part is labelled absent (deterministic choice by hashing (image id, part)); the part pixels stay | the same compositing with a donor of the same class in which the part is **present**, the donor's own part (dilated by g) filled with the donor's mean colour — same seam and same class context, but the context comes from an image that had the part |
+- (c) has no "same-area random position" control because its edited region is the whole complement of the part; the
+  matched-donor control equalises the compositing seam and the class context instead, so (c) − control isolates
+  "context of an image without the part".
+- Absent pairs: for (a)/(b) apply the same edit around a same-area blob placed as in §4.3; for (c) keep the absent image's
+  context and paste nothing (the comparison is defined on present pairs' scores against unchanged negatives) — the
+  paired logit change on present pairs is reported alongside AP.
+- Report per arm and condition: AP, the paired logit change vs clean, the same for the control, and the number of pairs
+  ("no placement" / "no donor" counted).
+
+### Reading rule (written before any result)
+Let gain(x) = AP_B(x) − AP_A(x) under condition x (B = part-boundary arm, A = region-only), and gain_ctrl(x) the same under
+x's control. The share of the boundary arm's recognition gain lost under x is
+L(x) = 1 − gain(x) / gain_ctrl(x)   (computed only if gain_ctrl(x) > 0.01).
+- **Borrowed context**: max(L(b), L(c)) ≥ 0.5 and ≥ 2 × L(a).
+- **Contour/shape evidence**: L(a) ≥ 0.5 and ≥ 2 × max(L(b), L(c)).
+- Otherwise **mixed / undetermined**; report all three L with bootstrap intervals over images (and seeds when available).
+The same L is reported for every arm against A (in particular the inward-shift arms), so one can see whether moving the
+band inward removes the context-borrowing component.
+
 ## 5. Classification dependence
 - Mean-ablate the selected part filters vs a control set matched in count and mean activation; report both accuracy (or
   logit) drops and their difference; **no ratio** when the control drop is ≈ 0.
