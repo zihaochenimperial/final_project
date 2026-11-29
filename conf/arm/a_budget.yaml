@@ -1,0 +1,8 @@
+# matched-auxiliary-budget control, ADR-017: region-only + a presence BCE on the spatial mean of the concept map
+# (image-level label only, no location) -> 3 auxiliary terms at 0.30 of CE, like the part-boundary arm
+name: a_budget
+concept_layer: true
+readout: concept
+region: true
+presence: true
+presence_mean: {enabled: true}

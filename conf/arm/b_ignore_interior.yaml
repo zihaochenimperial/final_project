@@ -1,0 +1,8 @@
+# 2x2 (band position x interior negatives), ADR-017: arm b's target unchanged (|phi| <= 1), but part-interior pixels
+# that are not target pixels are IGNORED by the class-balanced BCE instead of being negatives
+name: b_ignore_interior
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: part_contour, width_px: 2, interior: ignore}

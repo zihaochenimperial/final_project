@@ -123,3 +123,53 @@ def test_dataset_items_existing_arms_unchanged_and_counts_matched():
         nb += int(a["contour"].sum()); nc += int(c["contour"].sum())
         assert "frac_region" in i and "ring224" in i
     assert abs(nc - nb) / nb < 0.05                                    # misplaced vs part contour: < 5 %
+
+
+# ---------------------------------------------------------------- ADR-017: 2x2 interior handling + budget control
+def test_hed_bce_keep_none_is_the_pilot_loss_and_all_true_matches():
+    from warden.losses.boundary import hed_bce
+    g = torch.Generator().manual_seed(0)
+    prob = torch.rand(3, 32, 32, generator=g).clamp(0.01, 0.99)
+    t = torch.rand(3, 32, 32, generator=g) > 0.9
+    a = hed_bce(prob, t)
+    b = hed_bce(prob, t, keep=torch.ones_like(t))
+    assert torch.allclose(a, b, atol=1e-7)
+
+
+def test_interior_ignore_drops_exactly_the_non_target_interior():
+    from warden.losses.boundary import HEDContour
+    m = torch.from_numpy(DISK)[None, None]
+    c = torch.from_numpy(contour_band(DISK, 2.0))[None, None]
+    batch = {"present": torch.ones(1, 1), "mask224": m, "contour": c}
+    Z = torch.zeros(1, 1, 14, 14, requires_grad=True)
+    out = {"Zbar": Z}
+    ln = HEDContour("part_contour", "negative")(out, batch)
+    li = HEDContour("part_contour", "ignore")(out, batch)
+    assert float(ln) != float(li)
+    # interior response must not change the ignore-variant loss: raise the map only deep inside the disk
+    Z2 = torch.zeros(1, 1, 14, 14); Z2[0, 0, 6:8, 6:8] = 5.0                 # cells well inside r = 40 (centre 112)
+    li2 = HEDContour("part_contour", "ignore")({"Zbar": Z2}, batch)
+    ln2 = HEDContour("part_contour", "negative")({"Zbar": Z2}, batch)
+    assert abs(float(li2) - float(li)) < 1e-6 and float(ln2) > float(ln)
+
+
+def test_budget_control_has_no_spatial_input():
+    from warden.losses.ibs import MeanPresenceBCE
+    Z = torch.randn(2, 9, 14, 14)
+    perm = torch.randperm(196)
+    Zp = Z.flatten(2)[..., perm].view_as(Z)                                    # scramble locations
+    pres = (torch.rand(2, 9) > 0.5).float()
+    assert torch.allclose(MeanPresenceBCE()({"Zbar": Z}, {"present": pres}),
+                          MeanPresenceBCE()({"Zbar": Zp}, {"present": pres}), atol=1e-6)
+
+
+def test_build_losses_adr017_arms():
+    import yaml
+    for name, expect in [("b_ignore_interior", {"region", "presence", "boundary"}),
+                         ("ibs_ignore_interior", {"region", "presence", "boundary"}),
+                         ("a_budget", {"region", "presence", "presence_mean"})]:
+        arm = yaml.safe_load((ROOT / f"conf/arm/{name}.yaml").read_text())
+        L = build_losses(arm, 9)
+        assert set(L) == expect, name
+        if "boundary" in L:
+            assert L["boundary"].interior == "ignore"

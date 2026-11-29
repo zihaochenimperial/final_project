@@ -1,0 +1,7 @@
+# 2x2 fourth cell, ADR-017: inward band (as ibs_shift) with the remaining part interior ignored instead of negative
+name: ibs_ignore_interior
+concept_layer: true
+readout: concept
+region: true
+presence: true
+boundary: {loss: hed_bce, target: inward_band, shift_px: 4, width_px: 2, interior: ignore}

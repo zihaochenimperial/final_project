@@ -12,14 +12,25 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
-def hed_bce(prob, target, eps=1e-6):
-    """Class-balanced BCE (Xie & Tu 2015). prob/target: (N, H, W). Returns mean over N."""
+def hed_bce(prob, target, eps=1e-6, keep=None):
+    """Class-balanced BCE (Xie & Tu 2015). prob/target: (N, H, W). Returns mean over N.
+
+    keep (optional, bool (N, H, W)): pixels that take part in the loss; the others are ignored. Class balance and the
+    mean are then computed over the kept pixels only. keep=None is exactly the original (pilot) loss.
+    """
     t = target.float()
-    n = t[0].numel()
-    pos = t.flatten(1).sum(1)
+    if keep is None:
+        n = t[0].numel()
+        pos = t.flatten(1).sum(1)
+        beta = ((n - pos) / n).view(-1, 1, 1)
+        l = -(beta * t * torch.log(prob + eps) + (1 - beta) * (1 - t) * torch.log(1 - prob + eps))
+        return l.flatten(1).mean(1)
+    k = keep.float()
+    n = k.flatten(1).sum(1).clamp_min(1)
+    pos = (t * k).flatten(1).sum(1)
     beta = ((n - pos) / n).view(-1, 1, 1)
-    l = -(beta * t * torch.log(prob + eps) + (1 - beta) * (1 - t) * torch.log(1 - prob + eps))
-    return l.flatten(1).mean(1)
+    l = -(beta * t * torch.log(prob + eps) + (1 - beta) * (1 - t) * torch.log(1 - prob + eps)) * k
+    return l.flatten(1).sum(1) / n
 
 
 def _bbox(m):
@@ -39,9 +50,12 @@ def _paste(src_contour, src_mask, dst_mask):
 
 
 class HEDContour(nn.Module):
-    def __init__(self, target="part_contour"):
+    def __init__(self, target="part_contour", interior="negative"):
         super().__init__()
         self.target = target
+        if interior not in ("negative", "ignore"):
+            raise ValueError(interior)
+        self.interior = interior        # PLAN_v3 2x2: "ignore" drops part-interior pixels that are not target
         self.last_pos_pixels = 0
 
     def _targets(self, batch):
@@ -90,4 +104,7 @@ class HEDContour(nn.Module):
         size = tgt.shape[-2:]
         prob = torch.sigmoid(F.interpolate(out["Zbar"], size=size, mode="bilinear", align_corners=False))
         self.last_pos_pixels = int(tgt[valid].sum())
-        return hed_bce(prob[valid], tgt[valid]).mean()
+        keep = None
+        if self.interior == "ignore":
+            keep = ~(batch["mask224"] & ~tgt.bool())[valid]      # interior pixels that are not positives -> ignored
+        return hed_bce(prob[valid], tgt[valid], keep=keep).mean()

@@ -44,3 +44,17 @@ class LeakageEnergy(nn.Module):
         Mk = batch["mask224"][v].float()
         eO = (r * O).flatten(1).sum(1)
         return (eO / (eO + (r * Mk).flatten(1).sum(1) + self.eps)).mean()
+
+
+class MeanPresenceBCE(nn.Module):
+    """Matched-auxiliary-budget control ("region-only + an auxiliary term with no spatial information").
+
+    BCE between the spatial MEAN of each part's concept map and the image-level presence label, on all (image, part)
+    pairs. It uses no mask, contour or location - only the presence label region-only already has - and its gradient
+    is spread uniformly over the map. Calibrated to 0.30 of CE like every other term, so region-only + this term has
+    the same number of auxiliary units as the part-boundary arm (ADR-017).
+    """
+
+    def forward(self, out, batch):
+        logit = out["Zbar"].flatten(2).mean(-1)
+        return F.binary_cross_entropy_with_logits(logit, batch["present"])
