@@ -15,7 +15,7 @@ jobs:
       - name: Install
         run: |
           uv venv
-          uv pip install -e ".[dev]"
+          uv pip install -e ".[dev,train]"
       - name: 1 · golden tests + unit tests
         run: .venv/bin/python -m pytest -q
       - name: 2 · fairness-check (arm configs)
