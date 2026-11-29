@@ -68,7 +68,8 @@ def summarize_localization(test, parts):
             res[k] = float(np.mean(v)) if v else float("nan")
         out["parts"][p] = res
     for k in LOC_KEYS:
-        vals = [out["parts"][p][k] for p in parts if out["parts"][p][k] == out["parts"][p][k]]
+        vals = [out["parts"][p].get(k, float("nan")) for p in parts]
+        vals = [v for v in vals if v == v]
         out[f"macro_{k}"] = float(np.mean(vals)) if vals else float("nan")
     return out
 
@@ -91,6 +92,7 @@ def collect(model, loader, parts, dev, protocol, localization=True):
                 m = batch["mask224"][b, pi].numpy()
                 if localization and d["present"] and m.any() and not m.all():
                     d.update(_loc_metrics(Zb[b, pi], m, protocol))
+                    d["mppo_hit"] = {k: M.mppo_hit(M.readout(Zb[b, ki], m.shape), m) for ki, k in enumerate(parts)}
                 r["parts"][p] = d
             recs.append(r)
     return recs
@@ -151,8 +153,17 @@ def summarize(val, calib, test, parts, protocol, classes_of=None):
                 c["mondrian_groups"] = {str(k): {kk: vv for kk, vv in v.items()} for k, v in mt.items()}
             conf[str(a)] = c
         res["conformal"] = conf
+        # MPPO: k*_p = argmax_k AP_val(logit_k, present_p); hit rate of k* on TEST images where p is present
+        yv = _col(val, p, "present")
+        if len(val) and yv.sum() > 0:
+            aps = {k: M.average_precision(np.array([r["parts"][k]["logit"] for r in val]), yv) for k in parts}
+            kstar = max(aps, key=lambda k: -1 if aps[k] != aps[k] else aps[k])
+            hits = [r["parts"][p]["mppo_hit"][kstar] for r in test if "mppo_hit" in r["parts"][p]]
+            res["mppo_kstar"] = kstar
+            res["mppo"] = float(np.mean(hits)) if hits else float("nan")
         out["parts"][p] = res
-    for k in ("ap", "fpr95_same_class", "sl", "eim", "iou_q", "pointing", "bf", "slcbm_iou", "slcbm_prec_iou", "arr"):
-        vals = [out["parts"][p][k] for p in parts if out["parts"][p][k] == out["parts"][p][k]]
+    for k in ("ap", "fpr95_same_class", "sl", "eim", "iou_q", "pointing", "bf", "slcbm_iou", "slcbm_prec_iou", "arr", "mppo"):
+        vals = [out["parts"][p].get(k, float("nan")) for p in parts]
+        vals = [v for v in vals if v == v]
         out[f"macro_{k}"] = float(np.mean(vals)) if vals else float("nan")
     return out

@@ -6,9 +6,8 @@
 ## 0. 租卡前你要准备的
 - 冻结动作（只能由你做，智能体被禁止）：
   1. 数据哈希清单：✅ 已提交（ADR-012），部署脚本会直接用它校验服务器上的数据
-  2. 在 `DECISIONS.md` 签 G0（`docs/data_audit.md` §7），并决定 stride 问题（§4 第 2 点）
-  3. 把 `results/prereg/theta_table.md` 抄进 PREREG §5，确认部件列表、等价界，打 tag `prereg-v1`、上传 OSF
-  4. 审完 TASK-005 的交叉核对结论后，打 tag `eval-v1.0`，运行 `scripts/freeze.sh`
+  2. ✅ G0、PREREG、eval 已冻结（ADR-013，tag `prereg-v1` / `eval-v1.0`）；把 PREREG 上传 OSF 仍需你本人
+  3. 服务器初始化后运行 `scripts/freeze.sh`，把冻结文件设为只读
 - W&B：建 project `warden`，在服务器上 `export WANDB_API_KEY=...`（不要写进仓库）
 - 显卡：A100 40GB 或同级。R18 一次 30 epoch 约 5–10 分钟，R50 约 10–15 分钟（Phase 1 实测后更新）
 

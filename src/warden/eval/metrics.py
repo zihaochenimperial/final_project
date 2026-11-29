@@ -109,6 +109,16 @@ def slcbm_soft_metrics(A, M, eps: float = 1e-10) -> dict:
             "prec_iou": float((inter + eps) / (A.sum() + eps))}
 
 
+def mppo_hit(A, M) -> bool:
+    """Most-predictive-part overlap for one image (Aniraj et al. 2026, Eq. 2, adapted to GT part masks):
+    the predicted region of the most predictive part filter k*_a is its readout binarised at the top-q
+    fraction (q = GT area fraction of attribute a's mask); hit iff it has non-empty intersection with M_a.
+    k*_a is chosen on VAL (argmax_k AP(presence logit of k, attribute a)), see warden.final.summarize.
+    """
+    M = np.asarray(M, bool)
+    return bool((top_fraction_binarize(A, M.mean()) & M).any())
+
+
 def pointing_game(A, M, tol_px: float = 15.0) -> bool:
     """Hit if argmax A lies within tol_px (Euclidean) of the mask."""
     A = np.asarray(A, float); M = np.asarray(M, bool)

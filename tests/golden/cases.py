@@ -58,6 +58,11 @@ GOLDEN = {
     "slcbm_iou": 64 / 82.25,
     "slcbm_dice": 128 / (82.25 + 64),
     "slcbm_prec_iou": 64 / 82.25,
+    # MPPO hit: top-64 pixels of response_A are exactly M -> overlap non-empty -> True;
+    #   a map whose only mass is the far pixel (0,0) with q = 64/1024 -> top-64 by stable order = (0,0) + 63
+    #   zero pixels from row 0 / row 1 (indices 1..63), none inside M (rows 8..15) -> False
+    "mppo_hit_on": True,
+    "mppo_hit_off": False,
     # conformal: scores 1..19, alpha=.05 -> k = ceil(20*.95) = 19 -> tau = 19
     "conformal_tau_n19": 19.0,
     # alpha=.1, scores 1..9 -> k = ceil(10*.9) = 9 -> tau = 9

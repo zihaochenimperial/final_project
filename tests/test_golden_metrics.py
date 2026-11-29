@@ -58,3 +58,10 @@ def test_slcbm_soft_metrics():
     r = m.slcbm_soft_metrics(response_A(), square_mask())
     for k in ("iou", "dice", "prec_iou"):
         assert abs(r[k] - GOLDEN["slcbm_" + k]) < TOL
+
+
+def test_mppo_hit():
+    import numpy as np
+    assert m.mppo_hit(response_A(), square_mask()) is GOLDEN["mppo_hit_on"]
+    far = np.zeros((32, 32)); far[0, 0] = 1.0
+    assert m.mppo_hit(far, square_mask()) is GOLDEN["mppo_hit_off"]

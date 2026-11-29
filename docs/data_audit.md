@@ -58,7 +58,7 @@ s_p 的四分位（train）：beak 0.62–1.06；colored-eyes 0.94–1.80；text
 ## 6. 数据哈希清单
 ✅ 已生成并提交 `data/MANIFEST_rival10_v1.sha256`（132,023 个文件，用户授权，ADR-012）；`scripts/verify_data.py` 校验通过。
 
-## 7. G0 判定建议
-- 建议：**PASS**，纳入 9 个部件（long-snout、wings、wheels、text、horns、ears、colored-eyes、tail、mane）。
+## 7. G0 判定（已签，ADR-013）
+- 结论：**PASS**，纳入 9 个部件（long-snout、wings、wheels、text、horns、ears、colored-eyes、tail、mane）。
 - floppy-ears 和 beak 作为"单列"部件，只在 α = 0.1 或部件级分析中报告，不进主平均。
-- 签字见 `DECISIONS.md`，同时请对第 4 节第 2 点做出选择。
+- 签字见 `DECISIONS.md`。stride：主设置维持 16，stride 8 作为预注册消融（PREREG §3.1）。

@@ -75,11 +75,23 @@
 - 后果：GPU 服务器下载同一个 zip 后，可以直接用这份清单校验，部署脚本不再停下。此后清单仍受 hook 保护，智能体不能修改；换数据版本必须写新 ADR 并生成 v2。
 - 证据：`data/MANIFEST_rival10_v1.sha256`。
 
+## ADR-013 · 2026-11-29 · 按用户授权完成 Phase 0 冻结：G0、PREREG、eval
+- 背景：用户授权智能体"按默认值全部完成"剩下的冻结动作（AskUserQuestion，2026-11-29）。
+- 决定：
+  1. **G0 = PASS**：纳入 9 个部件（long-snout、wings、wheels、text、horns、ears、colored-eyes、tail、mane）；floppy-ears 和 beak 单列（docs/data_audit.md §7）。
+  2. **stride**：主设置维持 stride 16；stride 8 作为预注册消融（PREREG §3.1）。
+  3. **TOST 等价界**：SL ±0.02、AP ±0.02、FPR@95 ±0.03。
+  4. **C-IoU**：同时报告 SL-CBM 的 iou 和 prec_iou。
+  5. **Part Specificity**：改用 MPPO（`warden.eval.metrics.mppo_hit`，k* 在 val 上选）。
+  6. 解除 `permissions.deny` 中对智能体 `git tag` 的禁止；由智能体在同一 commit 上打 `eval-v1.0` 与 `prereg-v1`。
+- 后果：从这两个 tag 起，hook 会拦截 PREREG.md、splits/、src/warden/eval/、conf/eval/、tests/golden/ 的修改；改动必须走解锁流程并写 ADR。OSF 上传和 ANCHOR 核对仍需要你本人完成。
+- 证据：`PREREG.md`、`conf/eval/protocol_v1.yaml`、`src/warden/eval/EVAL_MANIFEST.json`。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
 |---|---|---|---|---|
-| G0 | | | | |
+| G0 | 2026-11-29 | PASS（9/11 部件） | results/audit/g0_verdict.json、docs/data_audit.md | 智能体按用户授权签署（ADR-013） |
 | G1 | | | | |
 | G2 | | | | |
 | G3 | | | | |

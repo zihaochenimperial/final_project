@@ -16,5 +16,10 @@ conformal_delta: 0.1                   # calibration-conditional variant
 mondrian_groups: [part, class]
 min_absent_per_group_report: 30
 primary_metrics: [surround_leakage, part_ap, same_class_absent_fpr95]
-parts: TODO_after_phase0_audit
+parts: [long-snout, wings, wheels, text, horns, ears, colored-eyes, tail, mane]   # G0 (ADR-013)
+single_listed_parts: [floppy-ears, beak]     # reported separately, never in macro averages
+same_class_min_prevalence: 0.05              # same-class groups = train prevalence >= 5% (results/audit/g0_verdict.json)
+slcbm_metrics: [iou, prec_iou]               # SL-CBM soft metrics, both reported (ADR-010 / ADR-013)
+part_specificity: mppo                       # Aniraj 2026 Eq. 2 adapted to GT masks; k* chosen on val
+tost_margins: {surround_leakage: 0.02, part_ap: 0.02, same_class_absent_fpr95: 0.03}
 whole_object_attributes_excluded: [metallic, hairy, wet, tall, long, rectangular, patterned]

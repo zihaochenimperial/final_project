@@ -12,12 +12,13 @@ jobs:
         with:
           fetch-depth: 0          # prereg-guard needs history and tags
       - uses: astral-sh/setup-uv@v5
-      - name: Install
+      - name: Install (CPU torch + dev/train extras, Python 3.12)
         run: |
-          uv venv
-          uv pip install -e ".[dev]"
+          uv venv --python 3.12
+          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e ".[dev,train]"
       - name: 1 · golden tests + unit tests
-        run: .venv/bin/python -m pytest -q
+        run: .venv/bin/python -m pytest -q -p no:warnings
       - name: 2 · fairness-check (arm configs)
         run: .venv/bin/python scripts/fairness_check.py conf/arm/*.yaml
       - name: 3 · manifest hashes

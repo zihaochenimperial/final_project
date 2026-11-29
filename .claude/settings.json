@@ -32,7 +32,6 @@
       "Bash(uv run python scripts/final_eval.py:*)",
       "Bash(./scripts/final_eval.py:*)",
       "Bash(scripts/final_eval.py:*)",
-      "Bash(git tag:*)",
       "Bash(git push --force:*)",
       "Bash(chmod +w:*)",
       "Bash(chmod u+w:*)",

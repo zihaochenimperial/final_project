@@ -18,7 +18,7 @@ def fake(n, p_present=0.5, shift=2.0, prefix="x"):
         z = rng.normal() + shift * pres
         recs.append({"id": f"{prefix}{i}", "label": 0, "pred": int(rng.random() < 0.9) * 0 + (0 if rng.random() < 0.9 else 1),
                      "parts": {"wings": {"present": pres, "same_class": 1, "logit": z, "max_z": z,
-                                         **({"sl": 0.2, "eim": 0.7} if pres else {})}}})
+                                         **({"sl": 0.2, "eim": 0.7, "mppo_hit": {"wings": True}} if pres else {})}}})
     return recs
 
 
@@ -33,6 +33,7 @@ def test_summary_fields_and_conformal_bound():
     assert 0.5 < p["ap"] <= 1 and 0 <= p["fpr95_same_class"] <= 1
     assert p["sl"] == pytest.approx(0.2) and s["macro_sl"] == pytest.approx(0.2)
     assert s["eval_version"].startswith("eval-v1")
+    assert p["mppo_kstar"] == "wings" and p["mppo"] == pytest.approx(1.0)
 
 
 def test_too_few_calib_nulls_is_skipped_not_faked():
