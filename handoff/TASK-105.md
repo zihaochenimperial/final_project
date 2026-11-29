@@ -6,4 +6,4 @@
 - 验收标准：`results/audit/D1-D5/*.csv` + `docs/audit/D1-D5.md`，五项各一句结论
 - 范围外：只推理，不训练；不训练新模型；不读测试集
 - 产出位置：`scripts/audit/diagnostics.py` 及上述文件
-- 状态：⬜
+- 状态：✅ 2026-11-29（边缘外移 3–4 px；识别收益不依赖 LSE；画轮廓模型更依赖部件周围；见 docs/audit/D1-D5.md）

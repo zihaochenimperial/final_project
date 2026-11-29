@@ -1,0 +1,7 @@
+{
+ "max_rel_error_identity_whitened": 5.292769055457647e-16,
+ "example_cos2_whitened": 0.047057279068694065,
+ "example_cos2_euclidean": 0.04598301413566471,
+ "D_over_Dstar_same_example": 0.047057279068693926,
+ "prereg_uses": "src/warden/theory/deflection.py:40-45 (S^1/2 w vs S^-1/2 Delta, S = Sigma_I + Sigma_O + ridge) -> whitened, ridge-consistent"
+}

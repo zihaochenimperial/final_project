@@ -1,0 +1,47 @@
+{
+ "long-snout": {
+  "mean_O_cells": 19.197343453510438,
+  "mean_I_cells": 6.998102466793169,
+  "mean_SL_annulus_cells_equiv": 19.08347663662239
+ },
+ "wings": {
+  "mean_O_cells": 25.230971128608925,
+  "mean_I_cells": 12.351706036745407,
+  "mean_SL_annulus_cells_equiv": 25.23989091207349
+ },
+ "wheels": {
+  "mean_O_cells": 26.82364729458918,
+  "mean_I_cells": 6.799599198396794,
+  "mean_SL_annulus_cells_equiv": 26.47208479458918
+ },
+ "text": {
+  "mean_O_cells": 22.92654028436019,
+  "mean_I_cells": 5.990521327014218,
+  "mean_SL_annulus_cells_equiv": 22.763644105450236
+ },
+ "horns": {
+  "mean_O_cells": 19.388535031847134,
+  "mean_I_cells": 4.452229299363057,
+  "mean_SL_annulus_cells_equiv": 19.444391918789808
+ },
+ "ears": {
+  "mean_O_cells": 21.141041931385008,
+  "mean_I_cells": 5.912325285895807,
+  "mean_SL_annulus_cells_equiv": 21.051550587674715
+ },
+ "colored-eyes": {
+  "mean_O_cells": 18.062992125984252,
+  "mean_I_cells": 2.145669291338583,
+  "mean_SL_annulus_cells_equiv": 17.966919906496063
+ },
+ "tail": {
+  "mean_O_cells": 18.038543897216275,
+  "mean_I_cells": 3.937901498929336,
+  "mean_SL_annulus_cells_equiv": 17.858613824946467
+ },
+ "mane": {
+  "mean_O_cells": 21.55191256830601,
+  "mean_I_cells": 7.147540983606557,
+  "mean_SL_annulus_cells_equiv": 21.401468579234972
+ }
+}
