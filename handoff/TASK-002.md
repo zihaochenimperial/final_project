@@ -6,3 +6,6 @@
 - 范围外：调整比例（比例已在 ADR-003 中冻结）
 - 截止：2026-12-06
 - 交接：把 sha256 写进 PREREG §1；提交 splits/rival10_v1.json
+
+## 状态（2026-11-29）
+- ✅ `splits/rival10_v1.json`：16,876 / 2,111 / 2,111 / 5,286，sha256 db8e0278…a201a8（已写进 conf/config.yaml 的 expect_split_hash）

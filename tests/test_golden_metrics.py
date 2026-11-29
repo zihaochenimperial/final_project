@@ -52,3 +52,9 @@ def test_conformal_golden():
 def test_sl_rejects_overlap():
     with pytest.raises(ValueError):
         m.surround_leakage(response_A(), square_mask(), square_mask())
+
+
+def test_slcbm_soft_metrics():
+    r = m.slcbm_soft_metrics(response_A(), square_mask())
+    for k in ("iou", "dice", "prec_iou"):
+        assert abs(r[k] - GOLDEN["slcbm_" + k]) < TOL

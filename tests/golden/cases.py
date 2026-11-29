@@ -53,6 +53,11 @@ GOLDEN = {
     "arr": 0.375,
     # Boundary F with pred == gt -> 1
     "boundary_f_identity": 1.0,
+    # SL-CBM soft metrics on response_A (max = 1 so no rescaling), M = square:
+    #   inter = 64*1 = 64; union = sum max(A, M) = 64 + 36*0.5 + 0.25 = 82.25; sum A = 82.25
+    "slcbm_iou": 64 / 82.25,
+    "slcbm_dice": 128 / (82.25 + 64),
+    "slcbm_prec_iou": 64 / 82.25,
     # conformal: scores 1..19, alpha=.05 -> k = ceil(20*.95) = 19 -> tau = 19
     "conformal_tau_n19": 19.0,
     # alpha=.1, scores 1..9 -> k = ceil(10*.9) = 9 -> tau = 9

@@ -1,0 +1,12 @@
+{
+ "root": "/home/user/final_project/data/raw/rival10",
+ "n_images": 3000,
+ "dim": 256,
+ "workers": 4,
+ "out": "/home/user/final_project/results/prereg",
+ "backbone": "resnet50.a1_in1k",
+ "stride": 16,
+ "g_cells": 1,
+ "r_cells": 1,
+ "ridge": "1e-3*tr(S)/d"
+}

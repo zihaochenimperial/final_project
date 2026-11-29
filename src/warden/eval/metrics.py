@@ -85,12 +85,28 @@ def iou_at_q(A, M) -> float:
 def compact_iou(A, M) -> float:
     """C-IoU as described in the plan: |T ∩ M| / |T| (denominator = binary map area only).
 
-    PROVISIONAL: must be cross-checked against the official SL-CBM
-    implementation (TASK-005) before eval-v1.0 is tagged.
+    NOTE (TASK-005): the official SL-CBM code does NOT binarize; its numbers come from
+    :func:`slcbm_soft_metrics`. Keep this binarized variant only as our own auxiliary metric.
     """
     M = np.asarray(M, bool)
     T = top_fraction_binarize(A, M.mean())
     return float((T & M).sum() / T.sum()) if T.sum() else float("nan")
+
+
+def slcbm_soft_metrics(A, M, eps: float = 1e-10) -> dict:
+    """SL-CBM (AAAI 2026) concept-localisation metrics, transcribed from the official
+    utils/eval_utils.py::attribution_iou (only_positive=True, binarize_or_not=False):
+    A <- ReLU(A) / max(A);  iou = (Σ A·M + eps)/(Σ max(A, M) + eps);
+    dice = (2 Σ A·M + eps)/(Σ max(A, M) + Σ A·M + eps);  prec_iou = (Σ A·M + eps)/(Σ A + eps).
+    Use these numbers when comparing with SL-CBM tables (TASK-005).
+    """
+    A = np.maximum(np.asarray(A, float), 0); M = np.asarray(M, float)
+    mx = A.max()
+    A = A / (mx if mx >= eps else eps)
+    inter = (A * M).sum(); union = np.maximum(A, M).sum()
+    return {"iou": float((inter + eps) / (union + eps)),
+            "dice": float((2 * inter + eps) / (union + inter + eps)),
+            "prec_iou": float((inter + eps) / (A.sum() + eps))}
 
 
 def pointing_game(A, M, tol_px: float = 15.0) -> bool:

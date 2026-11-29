@@ -206,7 +206,7 @@ def run(cfg: dict) -> dict:
             if "boundary" in losses:
                 pos_pixels += losses["boundary"].last_pos_pixels
             if step % cfg.get("log_every", 50) == 0:
-                rec = {"step": step, "loss": float(loss), "ce": float(l_ce), **{k: float(v) for k, v in parts_l.items()}}
+                rec = {"step": step, "loss": loss.item(), "ce": l_ce.item(), **{k: v.item() for k, v in parts_l.items()}}
                 hist.append(rec)
                 if wb:
                     wb.log(rec, step=step)

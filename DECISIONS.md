@@ -52,6 +52,23 @@
 - 后果：git 历史中的旧提交仍保留原文（不改写 main 的历史）。账户里的旧插件需要人工在 claude.ai 删除，仓库不再对它做拦截。
 - 证据：本次提交。
 
+## ADR-009 · 2026-11-29 · SNR 项使用平滑正部
+- 背景：计划中 D_p = [(m_I − m_O)_+]² / (v_I + v_O)。随机初始化时通常 m_I < m_O，硬正部的梯度为 0，这一项在训练开始时是死的（`tests/test_losses.py::test_snr_gradient_flows` 复现了这个问题）。
+- 决定：改用 softplus(β·gap)/β，β = 5。gap > 0 时与 (·)_+ 只差 O(1/β)，gap < 0 时仍保留小梯度。方差项与跨 batch 的 detached EMA 各占一半。
+- 后果：论文方法节如实写出这一处理；消融中可以加 β → ∞ 作为对照。
+- 证据：`src/warden/losses/warden.py`。
+
+## ADR-010 · 2026-11-29 · C-IoU 以 SL-CBM 官方软指标为准
+- 背景：计划把 C-IoU 写成"top-q 二值化后 |T∩M|/|T|"。核对 SL-CBM 官方代码（utils/eval_utils.py::attribution_iou）后发现，它不做二值化：先 ReLU，再按最大值归一化，然后计算 iou = ΣA·M/Σmax(A,M)、dice、prec_iou = ΣA·M/ΣA。
+- 决定：新增 `slcbm_soft_metrics`（逐值与官方实现一致，见 `tests/test_crosscheck.py`），与 SL-CBM 对齐时用它。原来的 `compact_iou` 降为我们自己的辅助指标。SL-CBM 论文表格中的"C-IoU"究竟对应 iou 还是 prec_iou，需要人工查原文确认后写进 protocol。
+- 同时核对通过：conformal 阈值与 TorchCP 的 calculate_conformal_value 完全一致；pointing game（容差 0）和 Energy-in-Mask 与 Quantus 0.6.0 的 PointingGame、AttributionLocalisation 一致。
+- 后果：eval 冻结前的修改，EVAL_MANIFEST 已重新生成。
+
+## ADR-011 · 2026-11-29 · Phase 0 本地完成的范围与留给人的冻结动作
+- 决定：开发机（本会话）完成所有不需要 GPU 的工作：数据下载与适配器、切分、审计、事前 θ_p、全部臂的实现与 CPU 冒烟、PiDiNet 边缘缓存、交叉核对、GPU 部署脚本与手册。
+- 留给人的动作：数据 MANIFEST（智能体生成会被拦截）、G0 签字、stride 决策、PREREG 定稿与 tag、eval tag、ANCHOR 核对。
+- 证据：`docs/data_audit.md`、`docs/GPU_RUNBOOK.md`、`results/audit/`、`results/prereg/`。
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
