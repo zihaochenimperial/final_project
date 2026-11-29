@@ -32,3 +32,26 @@ occluded but counted as absent).
 - After labelling, the analysis is: share of `visible` (= missed annotation) in the high-score vs random group. If the
   high-score group is mostly `visible`/`occluded`, FPR@95 measures label noise and the main table should use the audited
   subset plus the cross-class and counterfactual-occlusion versions (EVAL_V2_SPEC §4).
+
+## 3. AI blind labels (ADR-022 draft) — **provisional until the author's spot-check**
+Annotator: a sub-agent that saw only randomly renamed images, the part name and a definition (no file names, scores or
+groups; `scripts/audit/absence_vlm.py`). Labels in `results/audit/absence_blind_sheet.csv` (annotator = vlm-subagent).
+Label meanings: correct-absent = region visible and part really not there; occluded; missed-annotation = part clearly
+present; undeterminable.
+
+| group (50 each) | correct-absent | occluded | **missed-annotation** | undeterminable |
+|---|---|---|---|---|
+| high-score absent pairs | 10 | 7 | **30 (60 %)** | 3 |
+| random absent pairs | 8 | 17 | **13 (26 %)** | 12 |
+
+By part (both groups): tail 15 missed / 15 occluded of 32; text 9 / 0 of 22; colored-eyes 7 / 3 of 22; long-snout 5 of 6.
+If the spot-check confirms these labels, **most of the highest-scoring "false alarms" are parts the annotation missed**,
+and even a random same-class "absent" pair is a missed or occluded part in about half of the cases — so same-class
+FPR@95 on the raw labels measures label noise as much as model behaviour (supports keeping it as a diagnostic and using
+an audited subset, EVAL_V2_SPEC §4).
+
+**Spot-check (🧑):** open `results/audit/local/absence_spotcheck/index.html` on this computer (20 items, 10 high-score +
+10 random, AI answers hidden) and fill `author_label` in `results/audit/absence_spotcheck.csv` with one of
+`visible-region-part-absent`, `occluded`, `missed-annotation`, `undeterminable`. Then
+`python scripts/audit/absence_vlm.py agreement` — below 85 % agreement the whole sheet must be labelled by the author.
+Any report or paper must state: "absence labels annotated blind by an AI model; 20 checked by the author".
