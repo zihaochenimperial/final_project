@@ -99,6 +99,14 @@
 - 后果：worker 数会改变增强随机流的分配，因此全程固定；此前没有任何正式 run，不影响已有结果。不涉及 PREREG、切分或评估代码。
 - 证据：`docs/GPU_RUNBOOK.md` §1b、`handoff/TASK-011.md`。
 
+## ADR-016 · 2026-11-29 · 采用 PLAN_v3（草稿，**待人签字**）
+- 状态：**DRAFT — 未签字，不生效**。签字前一切新训练暂停；只做 Pilot Audit Gate 的审计与推理。
+- 背景：方向 pilot IDEA-005（`vibe/IDEA-005` @13a6607，`results/vibe/IDEA-005/verdict.md`）结果为"不确定"，并显示部件边界监督"识别变好、定位变漏"；外部复核（GPT-6.2 Astra）提出 13 条问题。
+- 提议：采用 `docs/plan/PLAN_v3.md`——主线改为"边界监督的识别–定位分解 + 向内移动正样本带（IBS）"，WARDEN 降为消融；评测新增 eval-v2（需人工解锁）；开发种子 0–2、确认种子 3–7；240 GPU·h 分阶段预算。
+- 门槛命名（用户 2026-11-29 指示）：门槛一律用英文名。Data Audit Gate（旧 G0，已过）、Pilot Audit Gate（v3 原稿 G0）、Screening Gate（G1）、Mechanism Gate（G2）、Transfer Gate（G3）、Confirmation Gate（主确认）。下方签字表中的旧代号按此对应。
+- 不改：ANCHOR、PREREG（v3 假设上线前须追加 PREREG 新版本 + 新 ADR + OSF）、splits、MANIFEST、eval-v1。
+- 签字：________（日期）________
+
 <!-- 门槛签字区 -->
 ## 门槛签字
 | 门槛 | 日期 | 结果 | 证据（results/ 路径） | 签字 |
