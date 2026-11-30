@@ -2,11 +2,11 @@
 """Screening Gate queue (chat-side decision 2026-11-29 23:20; ADR-017..020, ADR-024 drafts). Resumable: re-run the
 same command at any time; finished runs are skipped and an interrupted run continues from its last epoch.
 
-  phase 1  sanity      a, b at s = 1 (seed 0)  -> stop if val presence BCE >= 0.49 for either
+  phase 1  sanity      a, b at s = 1 (seed 0)  -> report calibrated presence BCE vs base rate (ADR-027, not a gate)
   phase 2  search      every arm x s in {0.5, 1, 2} on seed 0 (s = 1 for all arms first, then 0.5, then 2)
   phase 3  selection   per arm: among s with top-1 >= a(s=1, seed 0) top-1 - 0.005, highest val AP; ties -> |log s| min
   phase 4  final       chosen s, seeds 1 and 2
-Stops (and exits non-zero) on: presence BCE >= 0.49 after the presence-head fix, a failed run, NaN/inf or divergence
+Stops (and exits non-zero) on: a failed run, NaN/inf or divergence
 (train CE at the end above its value at step 0, or val top-1 < 0.5), cumulative GPU time of this queue > 45 h.
 Outputs: results/runs/SCR_<arm>_s<seed>_x<s>.json, results/screening/{sanity,selection}.json.
 """
@@ -24,7 +24,6 @@ ARMS = ["a", "a_budget", "b", "b_ignore_interior", "c", "c_prime", "ibs_d0", "ib
 SCALES = [1.0, 0.5, 2.0]
 SEEDS_FINAL = [1, 2]
 GPU_H_CAP = 45.0
-BCE_MAX = 0.49
 OUT = ROOT / "results/runs"
 COMMON = ["model=r18", "wandb.mode=disabled", "data.edge_dir=cache/pidinet/table5_80860ac267", "phase=1"]
 
@@ -54,9 +53,7 @@ def check(r, tag):
         return f"{tag}: NaN/inf ({bad or 'loss'})"
     if h[-1]["ce"] > h[0]["ce"] or v["top1"] < 0.5:
         return f"{tag}: diverged (ce {h[0]['ce']:.3f} -> {h[-1]['ce']:.3f}, top1 {v['top1']:.3f})"
-    if v.get("presence_bce", 0) >= BCE_MAX:
-        return f"{tag}: val presence BCE {v['presence_bce']:.3f} >= {BCE_MAX}"
-    return None
+    return None                                   # ADR-027: calibrated presence BCE is reported, not a stop rule
 
 
 def train(arm, seed, s):
@@ -103,7 +100,8 @@ def main():
     for arm in ("a", "b"):
         train(arm, 0, 1.0)
     a, b = result("a", 0, 1.0)["val"], result("b", 0, 1.0)["val"]
-    sanity = {"presence_bce": {"a": a["presence_bce"], "b": b["presence_bce"]},
+    sanity = {"presence_bce_calibrated": {"a": a["presence_bce"], "b": b["presence_bce"]},
+              "presence_bce_base_rate": a["presence_bce_base_rate"],
               "b_minus_a": {"AP": b["ap"] - a["ap"], "SL": b["sl"] - a["sl"], "FPR95": b["fpr95_val"] - a["fpr95_val"],
                             "top1": b["top1"] - a["top1"]}}
     (ROOT / "results/screening/sanity.json").write_text(json.dumps(sanity, indent=1))

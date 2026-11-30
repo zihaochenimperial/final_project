@@ -61,3 +61,21 @@ def test_bias_head_is_a_pure_offset_with_full_gradient():
     assert torch.allclose(b["presence"] - a["presence"], torch.full_like(a["presence"], math.log(0.25)), atol=1e-5)
     assert not hasattr(new, "presence_logtemp")
     assert sum(p.numel() for p in new.parameters()) - sum(p.numel() for p in old.parameters()) == 3
+
+
+def test_calibrator_is_stop_gradient_and_leaves_the_pilot_head_unchanged():
+    torch.manual_seed(0)
+    old = build_model(MODEL, ARM, 3, {"channels": 64, "filters_per_part": 4})
+    torch.manual_seed(0)
+    new = build_model(MODEL, ARM, 3, {"channels": 64, "filters_per_part": 4, "presence_calibrator": True,
+                                      "presence_prior": [0.2, 0.3, 0.1]})
+    old.eval(); new.eval()
+    x = torch.randn(2, 3, 224, 224)
+    a, b = old(x), new(x)
+    for k in ("Zbar", "presence", "logits"):
+        assert torch.allclose(a[k], b[k])
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(b["presence_cal"], torch.ones_like(b["presence_cal"]))
+    loss.backward()
+    assert all(p.grad is None or float(p.grad.abs().sum()) == 0 for n, p in new.named_parameters() if not n.startswith("cal_"))
+    assert new.cal_bias.grad is not None and new.cal_logtemp.grad is not None
+    assert sum(p.numel() for p in new.parameters()) - sum(p.numel() for p in old.parameters()) == 6

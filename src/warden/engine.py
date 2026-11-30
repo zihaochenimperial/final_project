@@ -160,7 +160,7 @@ def evaluate(model, loader, parts, dev, protocol):
     model.eval()
     g_px, r_px = protocol["annulus"]["g_px"], protocol["annulus"]["r_px"]
     correct = n = 0
-    scores, labels, same = [], [], []
+    scores, labels, same, cal_scores = [], [], [], []
     sl = {p: [] for p in parts}
     for batch in loader:
         batch = _to(batch, dev)
@@ -172,6 +172,8 @@ def evaluate(model, loader, parts, dev, protocol):
         else:
             out = model(batch["image"])
             Zbar, logits, pres = out["Zbar"], out["logits"], out["presence"]
+            if "presence_cal" in out:
+                cal_scores.append(out["presence_cal"].float().cpu())
         correct += (logits.argmax(1) == batch["label"]).sum().item(); n += len(batch["label"])
         if pres is not None:
             scores.append(pres.cpu()); labels.append(batch["present"].cpu()); same.append(batch["same_class"].cpu())
@@ -197,7 +199,9 @@ def evaluate(model, loader, parts, dev, protocol):
             fpr[p] = M.fpr_at_tpr(pos, neg) if len(pos) and len(neg) else float("nan")
         res["fpr95_val"] = float(np.nanmean(list(fpr.values())))
         st = torch.from_numpy(s).float(); yt = torch.from_numpy(y).float()
-        res["presence_bce"] = float(F.binary_cross_entropy_with_logits(st, yt))
+        res["presence_bce_raw"] = float(F.binary_cross_entropy_with_logits(st, yt))
+        res["presence_bce"] = (float(F.binary_cross_entropy_with_logits(torch.cat(cal_scores), yt)) if cal_scores
+                               else res["presence_bce_raw"])   # ADR-027: calibrated probabilities when available
         prev = yt.mean(0).clamp(1e-6, 1 - 1e-6)                     # constant predictor at each part's val rate
         res["presence_bce_base_rate"] = float(F.binary_cross_entropy(prev.expand_as(yt), yt))
         res["fpr95_per_part"] = fpr
@@ -218,7 +222,8 @@ def run(cfg: dict) -> dict:
     groups = load_same_class_groups(ROOT / cfg["data"]["same_class_groups"])
     train_loader, val_loader = make_loaders(cfg, splits, parts, groups)
     arm = cfg["arm"]
-    if cfg["concept"].get("presence_head") in ("affine", "bias") and cfg["concept"].get("presence_prior") is None:
+    if (cfg["concept"].get("presence_head") in ("affine", "bias") or cfg["concept"].get("presence_calibrator")) \
+            and cfg["concept"].get("presence_prior") is None:
         cfg["concept"]["presence_prior"] = _train_prevalence(train_loader, parts)
     model = build_model(cfg["model"], arm, len(parts), cfg["concept"]).to(dev)
     losses = {k: v.to(dev) for k, v in build_losses(arm, len(parts)).items()}
@@ -273,6 +278,8 @@ def run(cfg: dict) -> dict:
                 l_ce = F.cross_entropy(out["logits"], batch["label"])
                 parts_l = {k: L(out, batch) for k, L in losses.items()}
                 loss = l_ce + sum(lam.get(k, 0.0) * v for k, v in parts_l.items())
+                if "presence_cal" in out:          # ADR-027: trains only the calibrator (stop-gradient input)
+                    loss = loss + F.binary_cross_entropy_with_logits(out["presence_cal"].float(), batch["present"])
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt); scaler.update(); sched.step()

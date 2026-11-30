@@ -14,8 +14,9 @@ concept:
   filters_per_part: 4    # m
   lse_r: 5.0
   init: random           # random | mf | fisher  (ablation)
-  presence_head: bias    # ADR-026: per-part bias on the LSE presence logit ("affine" adds a temperature; pilot used "lse")
-  presence_prior: null   # filled by the engine from the train split (log-odds init of the bias)
+  presence_head: lse     # ADR-027 (G1): training uses the pilot head unchanged ("bias"/"affine" were tried, ADR-026/027)
+  presence_calibrator: true   # ADR-027: stop-gradient calibrator exp(t)*sg(logit)+b, 2P params, own BCE, reported probs
+  presence_prior: null   # filled by the engine from the train split (log-odds init of the calibrator bias)
 
 train:
   epochs: 30

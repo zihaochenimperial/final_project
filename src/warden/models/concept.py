@@ -27,7 +27,7 @@ def _backbone(name: str, pretrained: bool, output_stride: int):
 class ConceptNet(nn.Module):
     def __init__(self, backbone="resnet50", pretrained=True, n_parts=9, m=4, channels=512,
                  n_classes=10, lse_r=5.0, output_stride=16, concept_layer=True, cbm=False,
-                 presence_head="lse", presence_prior=None):
+                 presence_head="lse", presence_prior=None, presence_calibrator=False):
         super().__init__()
         self.backbone, c_in = _backbone(backbone, pretrained, output_stride)
         self.P, self.m, self.r = n_parts, m, lse_r
@@ -55,6 +55,14 @@ class ConceptNet(nn.Module):
             self.presence_bias = nn.Parameter(torch.log(prior / (1 - prior)))     # init: train log-odds
         if self.presence_head == "affine":
             self.presence_logtemp = nn.Parameter(torch.zeros(n_parts))
+        # ADR-027 (G1): separate calibrator on a STOP-GRADIENT copy of the presence logit; trains only its own 2P
+        # parameters, so the concept map and the trained presence logit are exactly as in the pilot head.
+        self.presence_calibrator = bool(presence_calibrator) and concept_layer
+        if self.presence_calibrator:
+            prior = torch.full((n_parts,), 0.2) if presence_prior is None else torch.as_tensor(presence_prior, dtype=torch.float32)
+            prior = prior.clamp(1e-3, 1 - 1e-3)
+            self.cal_logtemp = nn.Parameter(torch.zeros(n_parts))
+            self.cal_bias = nn.Parameter(torch.log(prior / (1 - prior)))
 
     def param_groups(self, lr_backbone, lr_head):
         head = [p for n, p in self.named_parameters() if not n.startswith("backbone.")]
@@ -83,8 +91,10 @@ class ConceptNet(nn.Module):
         elif self.presence_head == "bias":
             presence = presence + self.presence_bias
         h = F.relu(a[:, : self.P * self.m] if self.cbm else a)
-        return {"Z": Z, "Zbar": Zbar, "presence": presence, "logits": self.head(h.mean((2, 3))), "feat": feat,
-                "act": a}
+        out = {"Z": Z, "Zbar": Zbar, "presence": presence, "logits": self.head(h.mean((2, 3))), "feat": feat, "act": a}
+        if self.presence_calibrator:
+            out["presence_cal"] = presence.detach() * self.cal_logtemp.exp() + self.cal_bias
+        return out
 
 
 def build_model(cfg_model: dict, arm: dict, n_parts: int, concept_cfg: dict, n_classes=10):
@@ -93,4 +103,5 @@ def build_model(cfg_model: dict, arm: dict, n_parts: int, concept_cfg: dict, n_c
         n_parts=n_parts, m=concept_cfg.get("filters_per_part", 4), channels=concept_cfg.get("channels", 512),
         n_classes=n_classes, lse_r=concept_cfg.get("lse_r", 5.0), output_stride=cfg_model.get("output_stride", 16),
         concept_layer=arm.get("concept_layer", True), cbm=concept_cfg.get("cbm", False),
-        presence_head=concept_cfg.get("presence_head", "lse"), presence_prior=concept_cfg.get("presence_prior"))
+        presence_head=concept_cfg.get("presence_head", "lse"), presence_prior=concept_cfg.get("presence_prior"),
+        presence_calibrator=concept_cfg.get("presence_calibrator", False))
