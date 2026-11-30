@@ -110,7 +110,27 @@ data it would be checked against, so it can only rank shifts, not certify the ce
 Median part thickness (max inside distance): horns 7.0, text 8.0, colored-eyes 8.4, tail 8.5, mane 9.0, ears 9.5,
 long-snout 11.7, wheels 13.0, wings 15.3 px. Against the 60 % rule: d = 6 passes (instances 71 %, images 61 % — just), d = 8 fails.
 
-### F3 — not run (stop rule). Ready to run on request (≈ 20–30 min GPU, inference only).
+### F3 — where does the boundary arm's recognition gain come from? (EXPLORATORY: pilot models BEFORE the presence-head fix; audit occlusion, not eval-v2)
+`scripts/audit/precheck_f3.py`, `results/audit/F3/{ap.csv, decomposition.json}`. Gain = AP_B − AP_A (macro, val);
+L(x) = share of the gain lost under condition x relative to its matched control (reading rule written in
+`EVAL_V2_SPEC.md` §4.4 before this was run).
+| | seed 0 | seed 1 |
+|---|---|---|
+| clean gain (AP_B − AP_A) | 0.075 | 0.066 |
+| **near ring 0–16 px** occluded: gain left (control) | 0.047 (0.087) → **L = 0.46** | 0.026 (0.075) → **L = 0.65** |
+| far ring 16 px–r_b occluded | 0.086 (0.097) → L = 0.11 | 0.076 (0.087) → L = 0.13 |
+| context swapped (same-class, part-absent donor) | 0.072 (0.076) → L = 0.05 | 0.061 (0.055) → L = −0.11 |
+| part occluded | 0.121 (0.084) → L = −0.44 | 0.089 (0.074) → L = −0.21 |
+Reading rule: seed 1 meets "contour/shape evidence" (L_near ≥ 0.5 and ≥ 2 × max(L_far, L_ctx)); seed 0 is just below
+0.5 on L_near → "mixed" by the letter of the rule, same direction. **Far surroundings and background explain little of
+the gain; the near edge zone explains about half or more.** The boundary arm is also *less* hurt than region-only when the
+part itself is hidden (negative L), i.e. it relies less on the part interior. This revises the D3 hint (ring 4–32 px,
+not area-matched): the borrowed evidence sits mainly within 16 px of the boundary, not in the wider context.
+Prediction recorded for Screening (A + near-ring share × gain): IBS AP ≈ 0.697 (seed 0) / 0.679 (seed 1) vs A 0.662 / 0.636
+and B 0.737 / 0.702 — on these pre-fix models.
+Caveats: random-placement controls could not be placed for 25 % (near) and 35 % (far) of pairs — mostly large parts —
+so the controls lean toward smaller parts; absent images are unchanged under the context conditions; 2 seeds;
+models trained with the broken presence head. To be repeated on the Screening models.
 
 ### Pending after Screening
 Paired-difference SD across development seeds and the minimum detectable effect with 5 confirmation seeds — to be
