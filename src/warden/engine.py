@@ -218,7 +218,7 @@ def run(cfg: dict) -> dict:
     groups = load_same_class_groups(ROOT / cfg["data"]["same_class_groups"])
     train_loader, val_loader = make_loaders(cfg, splits, parts, groups)
     arm = cfg["arm"]
-    if cfg["concept"].get("presence_head") == "affine" and cfg["concept"].get("presence_prior") is None:
+    if cfg["concept"].get("presence_head") in ("affine", "bias") and cfg["concept"].get("presence_prior") is None:
         cfg["concept"]["presence_prior"] = _train_prevalence(train_loader, parts)
     model = build_model(cfg["model"], arm, len(parts), cfg["concept"]).to(dev)
     losses = {k: v.to(dev) for k, v in build_losses(arm, len(parts)).items()}

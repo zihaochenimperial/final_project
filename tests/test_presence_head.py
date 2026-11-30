@@ -47,3 +47,17 @@ def test_pilot_checkpoint_still_loads_with_default_head():
     m = build_model(d["cfg"]["model"], d["cfg"]["arm"], len(d["cfg"]["data"]["parts"]), d["cfg"]["concept"])
     m.load_state_dict(d["model"])                              # strict: no new keys for the pilot head
     assert m.presence_head == "lse"
+
+
+def test_bias_head_is_a_pure_offset_with_full_gradient():
+    torch.manual_seed(0)
+    old = build_model(MODEL, ARM, 3, {"channels": 64, "filters_per_part": 4}).eval()
+    torch.manual_seed(0)
+    new = build_model(MODEL, ARM, 3, {"channels": 64, "filters_per_part": 4, "presence_head": "bias",
+                                      "presence_prior": [0.2, 0.2, 0.2]}).eval()
+    x = torch.randn(2, 3, 224, 224)
+    with torch.no_grad():
+        a, b = old(x), new(x)
+    assert torch.allclose(b["presence"] - a["presence"], torch.full_like(a["presence"], math.log(0.25)), atol=1e-5)
+    assert not hasattr(new, "presence_logtemp")
+    assert sum(p.numel() for p in new.parameters()) - sum(p.numel() for p in old.parameters()) == 3

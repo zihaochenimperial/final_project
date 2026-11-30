@@ -43,15 +43,17 @@ class ConceptNet(nn.Module):
             head_in = c_in
         self.head = nn.Linear(head_in, n_classes)
         self.c_in = c_in
-        # ADR-024: presence logit = exp(t_p) * LSE_p(Zbar) + b_p (per-part temperature and bias; the concept map itself
-        # is unchanged). "lse" = the pilot head (no extra parameters), kept so pilot checkpoints still load.
-        if presence_head not in ("lse", "affine"):
+        # ADR-024/026: "bias" (Screening): presence logit = LSE_p(Zbar) + b_p; "affine": exp(t_p) * LSE_p + b_p (tried
+        # first; the temperature collapsed to 0.2-0.4 and weakened the gradient into the concept map, AP dropped);
+        # "lse" = the pilot head (no extra parameters), kept so pilot checkpoints still load. Concept map unchanged.
+        if presence_head not in ("lse", "affine", "bias"):
             raise ValueError(presence_head)
         self.presence_head = presence_head if concept_layer else "lse"
-        if self.presence_head == "affine":
+        if self.presence_head in ("affine", "bias"):
             prior = torch.full((n_parts,), 0.2) if presence_prior is None else torch.as_tensor(presence_prior, dtype=torch.float32)
             prior = prior.clamp(1e-3, 1 - 1e-3)
             self.presence_bias = nn.Parameter(torch.log(prior / (1 - prior)))     # init: train log-odds
+        if self.presence_head == "affine":
             self.presence_logtemp = nn.Parameter(torch.zeros(n_parts))
 
     def param_groups(self, lr_backbone, lr_head):
@@ -78,6 +80,8 @@ class ConceptNet(nn.Module):
         presence = (torch.logsumexp(self.r * Zbar.flatten(2), -1) - math.log(H * W)) / self.r
         if self.presence_head == "affine":
             presence = presence * self.presence_logtemp.exp() + self.presence_bias
+        elif self.presence_head == "bias":
+            presence = presence + self.presence_bias
         h = F.relu(a[:, : self.P * self.m] if self.cbm else a)
         return {"Z": Z, "Zbar": Zbar, "presence": presence, "logits": self.head(h.mean((2, 3))), "feat": feat,
                 "act": a}
